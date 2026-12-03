@@ -6,6 +6,7 @@ import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Terms & Conditions | Chill Co.',
+  alternates: { canonical: '/terms-and-conditions' },
   description: 'Official Terms & Conditions of Chill Co. Read our merchant terms, payment security, delivery SLA, cancellation, and refund policies.',
 };
 

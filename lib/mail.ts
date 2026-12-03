@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { CartItem } from '@/lib/types';
+import { siteUrl } from '@/lib/site';
 
 // Create a transporter using Gmail SMTP
 const transporter = nodemailer.createTransport({
@@ -80,7 +81,7 @@ export const sendOrderConfirmationEmail = async (
           If you have any questions, reply to this email or contact our support team.
         </p>
         <p style="text-align: center; margin-top: 20px;">
-          <a href="https://chill-co.vercel.app/account/orders/${orderId}" style="display: inline-block; background-color: #FF5A00; color: white; padding: 10px 20px; text-decoration: none; font-weight: bold; text-transform: uppercase;">View Order Status</a>
+          <a href="${siteUrl}/account/orders/${orderId}" style="display: inline-block; background-color: #FF5A00; color: white; padding: 10px 20px; text-decoration: none; font-weight: bold; text-transform: uppercase;">View Order Status</a>
         </p>
       </div>
     `,
@@ -128,7 +129,7 @@ export const sendDiscountEligibilityEmail = async (
         </div>
         
         <p style="text-align: center;">
-          <a href="https://chill-co.vercel.app/" style="display: inline-block; background-color: #FF5A00; color: white; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 4px; text-transform: uppercase;">Shop Now</a>
+          <a href="${siteUrl}/" style="display: inline-block; background-color: #FF5A00; color: white; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 4px; text-transform: uppercase;">Shop Now</a>
         </p>
         
         <p style="margin-top: 30px; text-align: center; color: #999; font-size: 12px;">
@@ -191,7 +192,7 @@ export const sendDiscountCouponEmail = async (
           </p>
 
           <div style="text-align: center;">
-            <a href="https://chill-co.vercel.app/checkout" style="display: inline-block; background-color: #FF5A00; color: white; padding: 14px 32px; text-decoration: none; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; border-radius: 2px;">
+            <a href="${siteUrl}/checkout" style="display: inline-block; background-color: #FF5A00; color: white; padding: 14px 32px; text-decoration: none; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; border-radius: 2px;">
               Shop Now
             </a>
           </div>
@@ -419,7 +420,7 @@ export const sendCustomPrintAckEmail = async (
           </p>
 
           <div style="text-align: center;">
-            <a href="https://chill-co.vercel.app/"
+            <a href="${siteUrl}/"
                style="display:inline-block;background:linear-gradient(135deg,#c9a96e,#7d5b31);color:#fff;padding:14px 32px;text-decoration:none;font-weight:bold;text-transform:uppercase;letter-spacing:2px;font-size:12px;border-radius:2px;">
               Explore the Collection
             </a>

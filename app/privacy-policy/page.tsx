@@ -6,6 +6,7 @@ import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | Chill Co.',
+  alternates: { canonical: '/privacy-policy' },
   description: 'Official Privacy Policy of Chill Co. Read our comprehensive data protection policies, payment security standards, and privacy rights.',
 };
 

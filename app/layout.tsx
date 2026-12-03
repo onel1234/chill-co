@@ -5,6 +5,7 @@ import LoadingScreen from "@/components/LoadingScreen";
 import MaterialSymbols from "@/components/MaterialSymbols";
 import { CartProvider } from "@/lib/context/CartContext";
 import { AuthProvider } from "@/lib/context/AuthContext";
+import { siteName, siteUrl } from "@/lib/site";
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -16,8 +17,12 @@ const poppins = Poppins({
 const logoUrl = "/images/WhatsApp_Image_2026-07-26_at_23.42.00-removebg-preview.png";
 
 export const metadata: Metadata = {
-  title: "Chill Co. | Effortless Comfort",
+  metadataBase: new URL(siteUrl),
+  title: `${siteName} | Effortless Comfort`,
   description: "Premium fabrics. Oversized fit. Everyday wear. Effortless style. That's chill.",
+  openGraph: {
+    siteName,
+  },
   icons: {
     icon: logoUrl,
     shortcut: logoUrl,
