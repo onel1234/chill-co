@@ -2,13 +2,13 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useCart } from '@/lib/context/CartContext';
 import { useAuth } from '@/lib/context/AuthContext';
 import SearchOverlay from './SearchOverlay';
 import CartDrawer from './CartDrawer';
 import OrnamentalDivider from './OrnamentalDivider';
+import SiteLogo from './SiteLogo';
 
 export default function TopNavBar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -70,21 +70,7 @@ export default function TopNavBar() {
             zIndex: 201,
           }}
         >
-          <Image
-            src="/images/WhatsApp_Image_2026-07-26_at_23.42.00-removebg-preview.png"
-            alt="Chill Co."
-            width={260}
-            height={115}
-            priority
-            style={{
-              height: '115px',
-              maxWidth: '260px',
-              width: 'auto',
-              objectFit: 'contain',
-              filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.8))',
-              transition: 'transform 0.3s ease',
-            }}
-          />
+          <SiteLogo className="w-16 md:w-[72px]" loading="eager" />
         </Link>
 
         {/* Desktop Links */}

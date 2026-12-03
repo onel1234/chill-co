@@ -3,6 +3,7 @@
 import MobileNavBar from '@/components/MobileNavBar';
 import Manifesto from '@/components/Manifesto';
 import Newsletter from '@/components/Newsletter';
+import SiteLogo from './SiteLogo';
 
 export default function MobileLanding() {
   return (
@@ -118,7 +119,7 @@ export default function MobileLanding() {
       {/* Footer */}
       <footer className="bg-surface-container-lowest py-section-gap px-margin-mobile flex flex-col gap-12">
         <div>
-          <img alt="Chill Co. Logo" className="h-12 w-auto mb-6 object-contain" src="/images/WhatsApp_Image_2026-07-26_at_23.42.00-removebg-preview.png" />
+          <SiteLogo className="mb-6 w-12" />
           <p className="font-body-md text-body-md text-on-surface-variant max-w-xs">Premium streetwear designed for comfort and the urban kinetic lifestyle.</p>
         </div>
         <div className="grid grid-cols-2 gap-stack-lg">

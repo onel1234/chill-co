@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/lib/context/AuthContext";
+import SiteLogo from "./SiteLogo";
 
 function SignupForm() {
   const [fullName, setFullName] = useState("");
@@ -204,11 +205,7 @@ function SignupForm() {
         {/* Header */}
         <div className="text-center mb-10">
           <Link href="/" className="inline-block mb-8">
-            <img
-              alt="Chill Co. Logo"
-              className="h-16 w-auto mx-auto object-contain"
-              src="/images/WhatsApp_Image_2026-07-26_at_23.42.00-removebg-preview.png"
-            />
+            <SiteLogo className="w-16" loading="eager" />
           </Link>
           <h1 className="font-headline-lg text-headline-lg-mobile uppercase tracking-tighter text-on-surface">
             Join Chill Co.

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useCart } from '@/lib/context/CartContext';
+import SiteLogo from './SiteLogo';
 
 export default function MobileNavBar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -23,7 +24,7 @@ export default function MobileNavBar() {
             <span className="material-symbols-outlined text-primary text-[28px]">menu</span>
           </button>
           <Link href="/">
-            <img alt="Chill Co. Logo" className="h-10 w-auto object-contain" src="/images/WhatsApp_Image_2026-07-26_at_23.42.00-removebg-preview.png" />
+            <SiteLogo className="w-10" loading="eager" />
           </Link>
         </div>
         <div className="flex items-center gap-stack-md">

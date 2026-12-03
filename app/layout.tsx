@@ -14,7 +14,7 @@ const poppins = Poppins({
   variable: '--font-poppins',
 });
 
-const logoUrl = "/images/WhatsApp_Image_2026-07-26_at_23.42.00-removebg-preview.png";
+const siteIcon = { url: "/icon", sizes: "192x192", type: "image/png" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -27,9 +27,8 @@ export const metadata: Metadata = {
     siteName,
   },
   icons: {
-    icon: logoUrl,
-    shortcut: logoUrl,
-    apple: logoUrl,
+    icon: siteIcon,
+    apple: siteIcon,
   },
 };
 
@@ -40,10 +39,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`h-full ${poppins.variable}`}>
-      <head>
-        <link rel="icon" href={logoUrl} type="image/png" />
-        <link rel="apple-touch-icon" href={logoUrl} />
-      </head>
       <body className="min-h-full flex flex-col font-body-md text-body-md antialiased overflow-x-hidden selection:bg-primary-container selection:text-white bg-texture">
         <LoadingScreen />
         <MaterialSymbols />

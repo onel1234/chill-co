@@ -2,8 +2,8 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import ContactModal from './ContactModal';
+import SiteLogo from './SiteLogo';
 
 export default function Footer() {
   const [isContactOpen, setIsContactOpen] = useState(false);
@@ -70,19 +70,7 @@ export default function Footer() {
             {/* Brand */}
             <div className="md:col-span-2">
               <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1.25rem' }}>
-                <Image
-                  src="/images/WhatsApp_Image_2026-07-26_at_23.42.00-removebg-preview.png"
-                  alt="Chill Co."
-                  width={260}
-                  height={110}
-                  style={{
-                    height: '110px',
-                    maxWidth: '260px',
-                    width: 'auto',
-                    objectFit: 'contain',
-                    filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.8))',
-                  }}
-                />
+                <SiteLogo className="w-[110px]" />
               </div>
               <p style={{ fontSize: '0.78rem', lineHeight: 1.8, color: 'rgba(240,230,211,0.35)', fontWeight: 300, maxWidth: '240px', marginBottom: '1.5rem' }}>
                 Designed for comfort. Built for everyday.
