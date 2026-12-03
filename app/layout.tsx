@@ -20,6 +20,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: `${siteName} | Effortless Comfort`,
   description: "Premium fabrics. Oversized fit. Everyday wear. Effortless style. That's chill.",
+  verification: {
+    google: "3UmQuQje82VirNgHXQp6WuP6IZsSuUpcFrd38z--yBg",
+  },
   openGraph: {
     siteName,
   },
