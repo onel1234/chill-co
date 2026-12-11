@@ -37,15 +37,15 @@ export default function CollectionsClient() {
       {/* Collections Grid */}
       <section style={{ padding: '6rem 2rem', maxWidth: '1400px', margin: '0 auto' }}>
         
-        {/* Collection 1: Staple / Essential */}
+        {/* Collection 1: Ceylon Culture */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '4rem', marginBottom: '8rem', alignItems: 'center' }}>
           <div style={{ position: 'relative', height: '600px', borderRadius: '4px', overflow: 'hidden' }}>
             <Image 
-              src="/images/collection_essential_1785312385598.jpg" 
-              alt="Essentials Collection" 
+              src="/images/stay-tuned.jpg" 
+              alt="Ceylon Culture Collection — Stay Tuned" 
               fill 
               sizes="(max-width: 768px) 100vw, 50vw"
-              style={{ objectFit: 'cover' }} 
+              style={{ objectFit: 'cover', objectPosition: 'center' }} 
             />
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(13,10,7,0.9), transparent)' }} />
           </div>
@@ -53,29 +53,29 @@ export default function CollectionsClient() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
               <span style={{ color: '#c9a96e', fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.15em' }}>01</span>
               <div style={{ height: '1px', width: '40px', backgroundColor: '#7d5b31' }}></div>
-              <span style={{ color: '#c9a96e', fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.15em', textTransform: 'uppercase' }}>Heritage</span>
+              <span style={{ color: '#c9a96e', fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.15em', textTransform: 'uppercase' }}>Ceylon Culture</span>
             </div>
             <h2 style={{ fontSize: 'clamp(2.5rem, 5vw, 4rem)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '1.5rem', lineHeight: 1 }}>
-              Heritage
+              Ceylon Culture
             </h2>
             <p style={{ color: 'rgba(240, 230, 211, 0.7)', fontSize: '0.95rem', lineHeight: 1.8, marginBottom: '2.5rem', maxWidth: '450px' }}>
-              Premium heavyweight fabrics. Oversized fit. The foundation of the Chill Co. aesthetic, designed for everyday wear without compromising on luxury.
+              Rooted in Sri Lankan folklore, royal heritage, and traditional artistry. Heavyweight oversized silhouettes crafted to carry island stories forward — stay tuned for the reveal.
             </p>
-            <Link href="#" className="btn-gold">
-              <span>Explore Essentials</span>
+            <Link href="/shop" className="btn-gold">
+              <span>Explore Ceylon Culture</span>
             </Link>
           </div>
         </div>
 
-        {/* Collection 2: Kinetic */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '4rem', marginBottom: '8rem', alignItems: 'center', direction: 'rtl' }}>
+        {/* Collection 2: Latest Drops */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '4rem', alignItems: 'center', direction: 'rtl' }}>
           <div style={{ position: 'relative', height: '600px', borderRadius: '4px', overflow: 'hidden', direction: 'ltr' }}>
             <Image 
-              src="/images/collection_kinetic_1785312397247.jpg" 
-              alt="Urban Kinetic Collection" 
+              src="/images/stay-tuned.jpg" 
+              alt="Latest Drops Collection — Stay Tuned" 
               fill 
               sizes="(max-width: 768px) 100vw, 50vw"
-              style={{ objectFit: 'cover' }} 
+              style={{ objectFit: 'cover', objectPosition: 'center' }} 
             />
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(13,10,7,0.9), transparent)' }} />
             <div style={{ position: 'absolute', top: '2rem', right: '2rem', border: '1px solid #7d5b31', padding: '0.5rem 1rem', fontSize: '0.65rem', letterSpacing: '0.2em', color: '#c9a96e', textTransform: 'uppercase' }}>
@@ -92,36 +92,10 @@ export default function CollectionsClient() {
               Latest Drops
             </h2>
             <p style={{ color: 'rgba(240, 230, 211, 0.7)', fontSize: '0.95rem', lineHeight: 1.8, marginBottom: '2.5rem', maxWidth: '450px' }}>
-              Dynamic fits featuring subtle traditional Sri Lankan art graphics. A collision of high energy streetwear and ancient storytelling.
+              Our upcoming release lineup featuring Dutta, Saliya Ashokamala, 18 Sanniya, Ceylon, and Chill Co Society. Stay tuned as each piece drops.
             </p>
-            <Link href="#" className="btn-gold">
+            <Link href="/shop" className="btn-gold">
               <span>View Collection</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Collection 3: Exclusive */}
-        <div style={{ position: 'relative', height: '80vh', minHeight: '600px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderRadius: '4px', border: '1px solid rgba(125, 91, 49, 0.3)' }}>
-          <Image 
-            src="/images/collection_exclusive_1785312409173.jpg" 
-            alt="The Signature Series" 
-            fill 
-            sizes="100vw"
-            style={{ objectFit: 'cover', opacity: 0.7 }} 
-          />
-          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(13,10,7,0.9) 0%, rgba(13,10,7,0.2) 100%)' }} />
-          
-          <div style={{ position: 'relative', zIndex: 10, textAlign: 'center', padding: '2rem', width: '100%' }}>
-             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem', border: '1px solid #7d5b31', padding: '0.5rem 1.5rem', backgroundColor: 'rgba(13, 10, 7, 0.5)', backdropFilter: 'blur(4px)' }}>
-              <span style={{ color: '#c9a96e', fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.15em' }}>03</span>
-              <div style={{ height: '1px', width: '20px', backgroundColor: '#7d5b31' }}></div>
-              <span style={{ color: '#c9a96e', fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.15em', textTransform: 'uppercase' }}>Exclusive</span>
-            </div>
-            <h2 className="shimmer-text" style={{ fontSize: 'clamp(3rem, 8vw, 5.5rem)', fontWeight: 800, textTransform: 'uppercase', marginBottom: '2rem', lineHeight: 1, letterSpacing: '-0.02em' }}>
-              The Signature<br />Series
-            </h2>
-            <Link href="#" className="btn-gold" style={{ backgroundColor: 'rgba(13, 10, 7, 0.8)' }}>
-              <span>Shop Signature</span>
             </Link>
           </div>
         </div>

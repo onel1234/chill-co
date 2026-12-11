@@ -6,9 +6,8 @@ import Image from 'next/image';
 import OrnamentalDivider from './OrnamentalDivider';
 
 const collections = [
-  { label: 'Latest Drops', img: '/images/collection_kinetic_1785312397247.jpg', alt: 'Latest drops — cultural streetwear' },
-  { label: 'Heritage', img: '/images/collection_essential_1785312385598.jpg', alt: 'Heritage — premium heavyweight' },
-  { label: 'Exclusive', img: '/images/collection_exclusive_1785312409173.jpg', alt: 'Exclusive — luxury streetwear' },
+  { label: 'Latest Drops', img: '/images/stay-tuned.jpg', alt: 'Latest Drops — stay tuned' },
+  { label: 'Ceylon Culture', img: '/images/stay-tuned.jpg', alt: 'Ceylon Culture — stay tuned' },
 ];
 
 export default function OurCollections() {
@@ -49,8 +48,8 @@ export default function OurCollections() {
           <OrnamentalDivider />
         </div>
 
-        {/* 3 Collection Tiles (Responsive Stack on Mobile, 3 Columns on Desktop) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-[1px] md:bg-[rgba(125,91,49,0.12)]">
+        {/* 2 Collection Tiles (Responsive Stack on Mobile, 2 Columns on Desktop) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-[1px] md:bg-[rgba(125,91,49,0.12)]">
           {collections.map((col) => (
             <Link
               key={col.label}
@@ -63,8 +62,8 @@ export default function OurCollections() {
                   src={col.img}
                   alt={col.alt}
                   fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                 />
                 <div
                   style={{
