@@ -2,37 +2,17 @@ import { Product } from '../types';
 
 export const products: Product[] = [
   {
-    id: 'oversized-signature-tee',
-    slug: 'oversized-signature-tee',
-    name: 'Oversized Signature Tee',
+    id: 'dutta',
+    slug: 'dutta',
+    name: 'Dutta',
     price: 3299,
-    description: 'Oversized fit, premium heavyweight cotton, designed for the everyday. We push boundaries with innovative designs that challenge the norm.',
+    description: 'Inspired by royal Sri Lankan heritage. Crafted from premium heavyweight cotton with an oversized streetwear silhouette. Coming soon — stay tuned.',
     images: [
-      'https://res.cloudinary.com/dfxolekjs/image/upload/v1785310636/shirt_1_g28hja.jpg',
-      'https://res.cloudinary.com/dfxolekjs/image/upload/v1785310752/shirt_2_dg42sf.jpg',
+      '/images/stay-tuned.jpg',
     ],
     colors: [
       { name: 'Ceylon Cinnamon', hex: '#7d5b31' },
-      { name: 'Yellow Green', hex: '#A8C256' }
-    ],
-    sizes: ['S', 'M', 'L', 'XL'],
-    category: 'Tees',
-    collection: 'Urban Kinetic',
-    isNewArrival: true,
-    loyaltyPoints: 10
-  },
-  {
-    id: 'different-oversized-tee',
-    slug: 'different-oversized-tee',
-    name: 'The "Different" Oversized Tee',
-    price: 3299,
-    description: 'A unique take on our classic oversized tee, featuring subtle details and a relaxed fit.',
-    images: [
-      'https://res.cloudinary.com/dfxolekjs/image/upload/v1785310752/shirt_2_dg42sf.jpg',
-    ],
-    colors: [
-      { name: 'Off-White', hex: '#F0EAD6' },
-      { name: 'Ash', hex: '#B2BEB5' }
+      { name: 'Midnight Black', hex: '#1a1a1a' }
     ],
     sizes: ['S', 'M', 'L', 'XL'],
     category: 'Tees',
@@ -41,17 +21,36 @@ export const products: Product[] = [
     loyaltyPoints: 10
   },
   {
-    id: 'kinetic-drop-tee',
-    slug: 'kinetic-drop-tee',
-    name: 'Kinetic Drop Tee',
+    id: 'saliya-ashokamala',
+    slug: 'saliya-ashokamala',
+    name: 'Saliya Ashokamala',
     price: 3299,
-    description: 'High-energy streetwear silhouette crafted from premium heavyweight cotton. Built for the streets, made for Sri Lanka.',
+    description: 'A timeless tale woven into modern heavyweight cotton. Relaxed oversized fit celebrating iconic island folklore. Coming soon — stay tuned.',
     images: [
-      'https://res.cloudinary.com/dfxolekjs/image/upload/v1785310779/shirt_3_ficcf7.jpg',
+      '/images/stay-tuned.jpg',
     ],
     colors: [
-      { name: 'Heather Grey', hex: '#9CA3AF' },
-      { name: 'Midnight Black', hex: '#1a1a1a' }
+      { name: 'Off-White', hex: '#F0EAD6' },
+      { name: 'Ceylon Cinnamon', hex: '#7d5b31' }
+    ],
+    sizes: ['S', 'M', 'L', 'XL'],
+    category: 'Tees',
+    collection: 'The Signature Series',
+    isNewArrival: true,
+    loyaltyPoints: 10
+  },
+  {
+    id: '18-sanniya',
+    slug: '18-sanniya',
+    name: '18 Sanniya',
+    price: 3299,
+    description: 'Bold expression rooted in traditional Sri Lankan mask artistry, reimagined on heavyweight cotton. Coming soon — stay tuned.',
+    images: [
+      '/images/stay-tuned.jpg',
+    ],
+    colors: [
+      { name: 'Pure Black', hex: '#111111' },
+      { name: 'Heather Grey', hex: '#9CA3AF' }
     ],
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     category: 'Tees',
@@ -60,35 +59,35 @@ export const products: Product[] = [
     loyaltyPoints: 10
   },
   {
-    id: 'midnight-drop-tee',
-    slug: 'midnight-drop-tee',
-    name: 'Midnight Drop Tee',
+    id: 'ceylon',
+    slug: 'ceylon',
+    name: 'Ceylon',
     price: 3299,
-    description: 'Dark mode activated. Inspired by the quiet streets of Colombo at night — bold graphics, clean lines, effortless cool.',
+    description: 'An ode to the island. Premium heavyweight cotton, clean architectural lines, and effortless everyday drape. Coming soon — stay tuned.',
     images: [
-      'https://res.cloudinary.com/dfxolekjs/image/upload/v1785310821/shirt_4_hkphui.jpg',
+      '/images/stay-tuned.jpg',
     ],
     colors: [
-      { name: 'Pure Black', hex: '#111111' },
+      { name: 'Stone Grey', hex: '#8C8C8C' },
       { name: 'Dark Olive', hex: '#4a4a2a' }
     ],
     sizes: ['S', 'M', 'L', 'XL'],
     category: 'Tees',
-    collection: 'Midnight Drop',
+    collection: 'Essentials',
     isNewArrival: false,
     loyaltyPoints: 10
   },
   {
-    id: 'staples-heavyweight-tee',
-    slug: 'staples-heavyweight-tee',
-    name: 'Staples Heavyweight Tee',
+    id: 'chill-co-society',
+    slug: 'chill-co-society',
+    name: 'Chill Co Society',
     price: 3299,
-    description: 'The foundation of every wardrobe. Premium heavyweight cotton, oversized silhouette, built to last. The everyday essential.',
+    description: 'The flagship emblem of Chill Co. Heavyweight cotton, oversized silhouette, built for the society. Coming soon — stay tuned.',
     images: [
-      'https://res.cloudinary.com/dfxolekjs/image/upload/v1785310856/shirt_5_u6qrf6.jpg',
+      '/images/stay-tuned.jpg',
     ],
     colors: [
-      { name: 'Stone Grey', hex: '#8C8C8C' },
+      { name: 'Pure Black', hex: '#111111' },
       { name: 'Pure White', hex: '#FFFFFF' }
     ],
     sizes: ['S', 'M', 'L', 'XL'],
