@@ -6,7 +6,7 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 Set `NEXT_PUBLIC_SITE_URL` to the public origin that receives the checkout return and webhook. Set `GENIE_APP_KEY`, `GENIE_MERCHANT_ID` and `SUPABASE_SERVICE_ROLE_KEY` in the server environment. The supplied Supabase policies allow customers to insert and read orders, while the server needs the service role to link transactions and update payment status. Keep this key private.
 
-Use `GENIE_ENV=uat` and test credentials to check the amount and currency shown at checkout against the order total before enabling production. The integration forwards the numeric order total unchanged. To recheck a linked transaction, open `/checkout/callback?orderId=<order-uuid>`. This checks the stored transaction with Genie without starting a new charge.
+Use `GENIE_ENV=uat` and test credentials to check the amount and currency shown at checkout against the order total before enabling production. Orders store rupees. Genie receives and returns integer cents, so LKR 350.00 is sent and verified as `35000`. To recheck a linked transaction, open `/checkout/callback?orderId=<order-uuid>`. This checks the stored transaction with Genie without starting a new charge.
 
 First, run the development server:
 

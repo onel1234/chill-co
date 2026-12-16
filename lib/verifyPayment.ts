@@ -1,6 +1,6 @@
 import { paymentDatabase } from '@/lib/paymentDatabase';
 import { paymentTest } from '@/lib/data/paymentTest';
-import { getGenieTransactionStatus } from '@/lib/genie';
+import { getGenieTransactionStatus, lkrToGenieCents } from '@/lib/genie';
 import { processFirstPurchaseAffiliateReward } from '@/lib/affiliate';
 
 type PaymentDatabase = Awaited<ReturnType<typeof paymentDatabase>>;
@@ -23,7 +23,7 @@ export async function verifyPayment(transactionId?: string, orderId?: string, af
   const id = order.payment_transaction_id;
   const { data: tx } = await getGenieTransactionStatus(id);
   if ((tx.localId && tx.localId !== order.id) ||
-      tx.currency !== 'LKR' || !(Number(tx.amount) > 0) || Number(tx.amount) !== Number(order.total)) {
+      tx.currency !== 'LKR' || tx.amountCents !== lkrToGenieCents(Number(order.total))) {
     throw new Error('Genie transaction does not match order');
   }
 

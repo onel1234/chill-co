@@ -11,13 +11,22 @@
 //   apiVersion      : "2.0"
 //   companyId       : your merchant / company ID
 //   localId         : your internal order ID (maps to orderId)
-//   amount          : numeric amount sent to Genie
+//   amount          : integer cents in Genie's API
 //   currency        : "LKR"
 //   redirectUrl     : where user lands after payment
 //   webhook         : server-side callback URL (optional)
 //   customerReference: free-text customer identifier (optional)
 
 const GENIE_API_VERSION = '2.0';
+
+// Storefront and Supabase amounts are in rupees. Genie uses cents in both directions.
+export function lkrToGenieCents(rupees: number): number {
+  const cents = Math.round(rupees * 100);
+  if (!Number.isSafeInteger(cents) || cents <= 0) {
+    throw new Error('Invalid Genie payment amount');
+  }
+  return cents;
+}
 
 function getBaseUrl(): string {
   const env = process.env.GENIE_ENV;
@@ -43,8 +52,8 @@ function getAuthHeaders(): HeadersInit {
 interface GenieTransactionParams {
   companyId: string;
   orderId: string;      // becomes localId in the Genie payload
-  amount: number;
-  currency: string;
+  amount: number; // LKR
+  currency: 'LKR';
   redirectUrl: string;
   webhookUrl?: string;
   customerReference?: string;
@@ -55,7 +64,7 @@ interface GenieStatusResponse {
   transactionId: string;
   localId: string;
   paymentStatus: string;
-  amount: number;
+  amountCents: number;
   currency: string;
 }
 
@@ -69,7 +78,7 @@ export async function createGenieTransaction(
     apiVersion: GENIE_API_VERSION,
     companyId: params.companyId,
     localId: params.orderId,
-    amount: params.amount,
+    amount: lkrToGenieCents(params.amount),
     currency: params.currency,
     redirectUrl: params.redirectUrl,
     ...(params.webhookUrl ? { webhook: params.webhookUrl } : {}),
@@ -176,7 +185,7 @@ export async function getGenieTransactionStatus(
       transactionId,
       localId: raw.localId ?? raw.orderId ?? '',
       paymentStatus: String(raw.state ?? raw.paymentStatus ?? raw.status ?? 'UNKNOWN').trim().toUpperCase(),
-      amount: raw.amount,
+      amountCents: Number(raw.amount),
       currency: raw.currency,
     },
   };
