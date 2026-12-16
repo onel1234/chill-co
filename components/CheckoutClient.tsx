@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/lib/context/CartContext';
+import { isTestOrder } from '@/lib/data/paymentTest';
 import { useAuth } from '@/lib/context/AuthContext';
 import { createClient } from '@/lib/supabase/client';
 
@@ -124,10 +125,11 @@ export default function CheckoutClient() {
   }, [user, profile?.loyalty_points, supabase]);
 
   // Free shipping over Rs. 15,000 — otherwise use Royal Express live rate
-  const effectiveShippingCost = totalPrice >= 15000 || items.length === 0 ? 0 : shippingCost;
+  const testOnly = isTestOrder(items);
+  const effectiveShippingCost = testOnly || totalPrice >= 15000 || items.length === 0 ? 0 : shippingCost;
 
   // Apply discount from selected loyalty tier
-  const discountAmount = appliedTier
+  const discountAmount = !testOnly && appliedTier
     ? totalPrice * (appliedTier.discount_percentage / 100)
     : 0;
 
@@ -155,14 +157,15 @@ export default function CheckoutClient() {
 
   // Debounce: wait 700ms after the user stops typing city before calling API
   useEffect(() => {
+    if (testOnly) return;
     const timer = setTimeout(() => {
       fetchShippingCost(shippingAddress.city, shippingAddress.state);
     }, 700);
     return () => clearTimeout(timer);
-  }, [shippingAddress.city, shippingAddress.state, fetchShippingCost]);
+  }, [shippingAddress.city, shippingAddress.state, fetchShippingCost, testOnly]);
 
   // Calculate points earned for this order (each T-shirt earns 10 points)
-  const pointsEarned = items.reduce((sum, item) => sum + (item.loyaltyPoints || 10) * item.quantity, 0);
+  const pointsEarned = items.reduce((sum, item) => sum + (item.loyaltyPoints ?? 10) * item.quantity, 0);
 
   const handleProceedToCheckout = (e: React.FormEvent) => {
     e.preventDefault();
@@ -432,7 +435,7 @@ export default function CheckoutClient() {
           email,
           phone,
           shippingAddress,
-          appliedTier,
+          appliedTier: testOnly ? null : appliedTier,
           discountAmount,
           userId: user.id,
           totalPrice,
@@ -447,7 +450,7 @@ export default function CheckoutClient() {
         throw new Error(data.error || 'Payment creation failed');
       }
 
-      if (user && appliedTier && typeof window !== 'undefined') {
+      if (!testOnly && user && appliedTier && typeof window !== 'undefined') {
         const storageKey = `chill_co_claimed_tiers_${user.id}`;
         const isCulturalistClaim =
           appliedTier.name.toLowerCase() === 'culturalist' ||
@@ -702,7 +705,7 @@ export default function CheckoutClient() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <button
                     onClick={handleCashOnDelivery}
-                    disabled={isProcessing}
+                    disabled={isProcessing || testOnly}
                     className="flex flex-col items-center justify-center p-6 border-2 border-primary bg-primary/5 hover:bg-primary/10 transition-colors disabled:opacity-50 gap-2"
                   >
                     <span className="material-symbols-outlined text-4xl text-primary">local_shipping</span>
@@ -780,7 +783,7 @@ export default function CheckoutClient() {
                 </div>
 
                 {/* Loyalty Discount Section */}
-                {step === 1 && user && availableTiers.length > 0 && (
+                {!testOnly && step === 1 && user && availableTiers.length > 0 && (
                   <div className="border border-surface-variant p-4 bg-surface-container-lowest">
                     <p className="font-headline-sm text-xs uppercase tracking-wider text-on-surface mb-3 flex items-center gap-1">
                       <span className="material-symbols-outlined text-sm text-primary">loyalty</span>

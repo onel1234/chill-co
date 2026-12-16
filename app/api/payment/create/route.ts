@@ -1,4 +1,5 @@
 import { paymentDatabase } from '@/lib/paymentDatabase';
+import { isTestOrder, paymentTest } from '@/lib/data/paymentTest';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createGenieTransaction } from '@/lib/genie';
@@ -33,10 +34,14 @@ export async function POST(request: Request) {
       0
     );
 
-    const finalSubtotal = subtotal - (discountAmount || 0);
+    const testOnly = isTestOrder(items);
+    if (testOnly && (items.length !== 1 || items[0].quantity !== 1 || items[0].price !== paymentTest.price)) {
+      return NextResponse.json({ error: 'Use one test product at LKR 50.' }, { status: 400 });
+    }
+    const finalSubtotal = testOnly ? paymentTest.price : subtotal - (discountAmount || 0);
     // Use the shipping cost calculated by the client (from Royal Express API).
     // Fall back to Rs. 350 only if none provided.
-    const shippingCost = (typeof clientShippingCost === 'number' && clientShippingCost >= 0)
+    const shippingCost = testOnly ? 0 : (typeof clientShippingCost === 'number' && clientShippingCost >= 0)
       ? (finalSubtotal >= 15000 || items.length === 0 ? 0 : clientShippingCost)
       : (finalSubtotal >= 15000 || items.length === 0 ? 0 : 350);
     const total = finalSubtotal + shippingCost;
@@ -125,7 +130,7 @@ export async function POST(request: Request) {
     }
 
     // If a loyalty tier one-time discount was applied, record it linked to this order
-    if (validUserId && appliedTier && appliedTier.name) {
+    if (!testOnly && validUserId && appliedTier && appliedTier.name) {
       await supabase.from('discount_coupons').insert({
         code: `ORDER-${orderId.slice(0, 8).toUpperCase()}`,
         user_id: validUserId,

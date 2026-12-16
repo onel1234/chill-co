@@ -1,4 +1,5 @@
 import { Product } from '../types';
+import { paymentTest } from './paymentTest';
 
 export const products: Product[] = [
   {
@@ -126,5 +127,6 @@ export const products: Product[] = [
 ];
 
 export const getProductBySlug = (slug: string): Product | undefined => {
+  if (slug === paymentTest.slug) return paymentTest;
   return products.find(p => p.slug === slug);
 };

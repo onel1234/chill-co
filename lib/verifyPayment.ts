@@ -1,4 +1,5 @@
 import { paymentDatabase } from '@/lib/paymentDatabase';
+import { paymentTest } from '@/lib/data/paymentTest';
 import { getGenieTransactionStatus } from '@/lib/genie';
 import { processFirstPurchaseAffiliateReward } from '@/lib/affiliate';
 
@@ -74,14 +75,13 @@ async function completeOrder(
 
   // Update loyalty points for logged-in users
   let pointsEarned = 0;
-  if (order?.user_id) {
+  const eligibleItems = orderItems?.filter(item => item.product_id !== paymentTest.id);
+  if (order?.user_id && eligibleItems?.length) {
     // Calculate points from order items: 10 points per T-shirt purchased
-    if (orderItems) {
-      pointsEarned = orderItems.reduce(
+    pointsEarned = eligibleItems.reduce(
         (sum: number, item: { quantity: number }) => sum + (10 * item.quantity),
         0
-      );
-    }
+    );
 
     const { data: profile } = await supabase
       .from('profiles')

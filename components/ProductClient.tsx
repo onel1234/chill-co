@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Product } from '@/lib/types';
+import { paymentTest } from '@/lib/data/paymentTest';
 import { useCart } from '@/lib/context/CartContext';
 
 interface ProductClientProps {
@@ -11,6 +12,7 @@ interface ProductClientProps {
 
 export default function ProductClient({ product }: ProductClientProps) {
   const { addToCart, openCart } = useCart();
+  const isTest = product.id === paymentTest.id;
   const [selectedColor, setSelectedColor] = useState(product.colors[0]);
   const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
   const [isAdding, setIsAdding] = useState(false);
@@ -146,7 +148,7 @@ export default function ProductClient({ product }: ProductClientProps) {
                 <span className="font-label-caps text-label-caps text-tertiary">{product.category}</span>
               </div>
               <h1 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-stack-sm uppercase">{product.name}</h1>
-              <p className="font-body-lg text-body-lg text-on-surface-variant">LKR XXXX</p>
+              <p className="font-body-lg text-body-lg text-on-surface-variant">LKR {isTest ? product.price : 'XXXX'}</p>
             </div>
             <div>
               <p className="font-body-md text-body-md text-on-surface-variant max-w-[400px]">
@@ -154,6 +156,7 @@ export default function ProductClient({ product }: ProductClientProps) {
               </p>
             </div>
             
+            {!isTest && <>
             {/* Colors */}
             <div className="flex flex-col gap-stack-sm">
               <span className="font-label-caps text-label-caps text-on-surface">Color: <span className="text-tertiary ml-1">{selectedColor.name}</span></span>
@@ -189,6 +192,7 @@ export default function ProductClient({ product }: ProductClientProps) {
               </div>
             </div>
             
+            </>}
             {/* Add to Bag */}
             <div className="pt-stack-md border-t border-surface-variant max-w-[400px]">
               <button 
@@ -199,7 +203,7 @@ export default function ProductClient({ product }: ProductClientProps) {
                 <span>{isAdding ? 'Added to Bag' : 'Add to Bag'}</span>
                 <span className="material-symbols-outlined text-[#0d0a07]">{isAdding ? 'check' : 'shopping_bag'}</span>
               </button>
-              <p className="text-center font-label-caps text-label-caps text-on-surface-variant mt-stack-sm">Free shipping on orders over Rs. 15,000</p>
+              <p className="text-center font-label-caps text-label-caps text-on-surface-variant mt-stack-sm">{isTest ? 'No shipping fee for a test-only order' : 'Free shipping on orders over Rs. 15,000'}</p>
             </div>
           </div>
         </div>
