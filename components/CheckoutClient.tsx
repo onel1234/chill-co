@@ -226,6 +226,7 @@ export default function CheckoutClient() {
       id: generatedOrderId,
       user_id: resolvedUserId,
       status: 'pending',
+      payment_method: 'cod',
       subtotal: totalPrice - discountAmount,
       shipping: effectiveShippingCost,
       total: orderTotal,
@@ -273,6 +274,16 @@ export default function CheckoutClient() {
 
     if (itemsError) {
       console.error('Failed to insert order items:', itemsError);
+    }
+
+    if (!itemsError) {
+      await fetch('/api/mail/order-confirmation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId: generatedOrderId }),
+      }).then(response => {
+        if (!response.ok) console.error('Order notification failed', response.status);
+      }).catch(error => console.error('Order notification failed', error));
     }
 
     // Update Loyalty Points & One-Time Tier Discount Claim for logged in members
@@ -371,20 +382,6 @@ export default function CheckoutClient() {
 
       await refreshProfile();
     }
-
-    // Send order confirmation email asynchronously
-    fetch('/api/mail/order-confirmation', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        email: email,
-        orderId: generatedOrderId,
-        items: items,
-        total: orderTotal,
-      }),
-    }).catch(err => console.error('Failed to trigger order confirmation email:', err));
 
     setOrderId(generatedOrderId);
     await clearCart();

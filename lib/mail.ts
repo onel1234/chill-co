@@ -1,5 +1,5 @@
+import { type AdminOrder, formatLkr } from '@/lib/orders';
 import nodemailer from 'nodemailer';
-import { CartItem } from '@/lib/types';
 import { siteUrl } from '@/lib/site';
 
 // Create a transporter using Gmail SMTP
@@ -11,12 +11,17 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-export const sendOrderConfirmationEmail = async (
-  email: string,
-  orderId: string,
-  items: CartItem[],
-  total: number
-) => {
+function escapeHtml(value: unknown) {
+  return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
+
+export async function sendNewOrderEmails(order: AdminOrder) {
+  const { id: orderId, order_items: items, total, customer_email: email } = order;
+  if (!items?.length) {
+    console.error('Missing items for order notification', orderId);
+    return;
+  }
   if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
     console.error('Missing GMAIL_USER or GMAIL_APP_PASSWORD in environment variables');
     return;
@@ -27,35 +32,24 @@ export const sendOrderConfirmationEmail = async (
       (item) => `
     <tr>
       <td style="padding: 10px; border-bottom: 1px solid #ddd;">
-        <img src="${item.image}" alt="${item.name}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" />
+        <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" />
       </td>
       <td style="padding: 10px; border-bottom: 1px solid #ddd;">
-        <strong>${item.name}</strong><br />
-        <span style="color: #666; font-size: 12px;">Color: ${item.color} | Size: ${item.size}</span>
+        <strong>${escapeHtml(item.name)}</strong><br />
+        <span style="color: #666; font-size: 12px;">Color: ${escapeHtml(item.color)} | Size: ${escapeHtml(item.size)}</span>
       </td>
       <td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: center;">
-        ${item.quantity}
+        ${escapeHtml(item.quantity)}
       </td>
       <td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: right;">
-        $${(item.price * item.quantity).toFixed(2)}
+        ${formatLkr(item.price * item.quantity)}
       </td>
     </tr>
   `
     )
     .join('');
 
-  const mailOptions = {
-    from: `"Chill Co" <${process.env.GMAIL_USER}>`,
-    to: email,
-    subject: `Order Confirmation - #${orderId.slice(0, 8).toUpperCase()}`,
-    html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
-        <h1 style="color: #FF5A00; text-align: center; text-transform: uppercase; letter-spacing: -1px;">Chill Co</h1>
-        <h2 style="text-align: center; margin-bottom: 30px;">Thanks for your order!</h2>
-        
-        <p>Hi there,</p>
-        <p>We've received your order <strong>#${orderId.slice(0, 8).toUpperCase()}</strong> and are getting it ready to ship.</p>
-        
+  const summary = `
         <h3 style="margin-top: 30px; border-bottom: 2px solid #FF5A00; padding-bottom: 5px;">Order Summary</h3>
         <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
           <thead>
@@ -71,12 +65,59 @@ export const sendOrderConfirmationEmail = async (
           </tbody>
           <tfoot>
             <tr>
+              <td colspan="3" style="padding: 10px; text-align: right;">Subtotal after discounts</td>
+              <td style="padding: 10px; text-align: right;">${formatLkr(order.subtotal)}</td>
+            </tr>
+            <tr>
+              <td colspan="3" style="padding: 10px; text-align: right;">Shipping</td>
+              <td style="padding: 10px; text-align: right;">${formatLkr(order.shipping)}</td>
+            </tr>
+            <tr>
               <td colspan="3" style="padding: 10px; text-align: right; font-weight: bold;">Total:</td>
-              <td style="padding: 10px; text-align: right; font-weight: bold;">$${total.toFixed(2)}</td>
+              <td style="padding: 10px; text-align: right; font-weight: bold;">${formatLkr(total)}</td>
             </tr>
           </tfoot>
-        </table>
-        
+        </table>`;
+
+  const address = order.shipping_address;
+  const name = [address?.firstName, address?.lastName].filter(Boolean).join(' ');
+  const destination = [address?.address, address?.apartment, address?.city,
+    address?.state, address?.zip, address?.country].filter(Boolean).join(', ');
+  const method = order.payment_method === 'cod' ? 'Cash on delivery' : 'Paid online';
+  const reference = '#' + orderId.slice(0, 8).toUpperCase();
+  const adminMail = {
+    from: `"Chill Co" <${process.env.GMAIL_USER}>`,
+    to: 'chillco676@gmail.com',
+    subject: `New order ${reference} • ${method} • ${formatLkr(total)}`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
+        <h1 style="color: #FF5A00;">New order ${reference}</h1>
+        <p>${method} · ${escapeHtml(orderId)}</p>
+        <h3>Customer</h3>
+        <p><strong>${escapeHtml(name || 'Name unavailable')}</strong><br />
+          Customer ID: ${escapeHtml(order.user_id || 'Guest')}<br />
+          ${escapeHtml(email)}<br />${escapeHtml(order.customer_phone)}</p>
+        <h3>Ship to</h3>
+        <p>${escapeHtml(destination || 'Address unavailable')}</p>
+        ${summary}
+        <p style="text-align: center; margin-top: 24px;">
+          <a href="${siteUrl}/admin" style="display: inline-block; background-color: #FF5A00; color: white; padding: 12px 24px; text-decoration: none; font-weight: bold;">Open Admin Dashboard</a>
+        </p>
+      </div>`,
+  };
+
+  const mailOptions = {
+    from: `"Chill Co" <${process.env.GMAIL_USER}>`,
+    subject: `Order Confirmation - #${orderId.slice(0, 8).toUpperCase()}`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
+        <h1 style="color: #FF5A00; text-align: center; text-transform: uppercase; letter-spacing: -1px;">Chill Co</h1>
+        <h2 style="text-align: center; margin-bottom: 30px;">Thanks for your order!</h2>
+
+        <p>Hi there,</p>
+        <p>We've received your order <strong>#${orderId.slice(0, 8).toUpperCase()}</strong> and are getting it ready to ship.</p>
+
+        ${summary}
         <p style="margin-top: 30px; text-align: center; color: #666; font-size: 14px;">
           If you have any questions, reply to this email or contact our support team.
         </p>
@@ -87,13 +128,18 @@ export const sendOrderConfirmationEmail = async (
     `,
   };
 
-  try {
-    await transporter.sendMail(mailOptions);
-    console.log(`Order confirmation email sent to ${email}`);
-  } catch (error) {
-    console.error('Error sending order confirmation email:', error);
+  // Each recipient gets a separate message, even if the other delivery fails.
+  const deliveries = [transporter.sendMail(adminMail)];
+  if (email && /^[^\s@,;<>]+@[^\s@,;<>]+$/.test(email)) {
+    deliveries.push(transporter.sendMail({ ...mailOptions, to: email }));
   }
-};
+  const results = await Promise.allSettled(deliveries);
+  results.forEach((result, index) => {
+    if (result.status === 'rejected') {
+      console.error(index === 0 ? 'Admin notification failed' : 'Customer confirmation failed', orderId, result.reason);
+    }
+  });
+}
 
 export const sendDiscountEligibilityEmail = async (
   email: string,
@@ -500,3 +546,16 @@ export const sendContactFormEmail = async (data: ContactFormEmailData) => {
   ]);
 };
 
+
+export async function sendOrderShippedEmail(email: string, orderId: string, total: number) {
+  if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
+    throw new Error('Shipping email is not configured');
+  }
+  const reference = '#' + orderId.slice(0, 8).toUpperCase();
+  await transporter.sendMail({
+    from: `"Chill Co" <${process.env.GMAIL_USER}>`,
+    to: email,
+    subject: `Your Chill Co order ${reference} has shipped`,
+    text: `Your order ${reference} has shipped and is on its way!\n\nOrder total: ${formatLkr(total)}\n\nView your order: ${siteUrl}/account/orders/${orderId}\n\nQuestions? Reply to this email.\nChill Co`,
+  });
+}

@@ -1,3 +1,6 @@
+import { after } from 'next/server';
+import { sendNewOrderEmails } from '@/lib/mail';
+import type { AdminOrder } from '@/lib/orders';
 import { paymentDatabase } from '@/lib/paymentDatabase';
 import { paymentTest } from '@/lib/data/paymentTest';
 import { getGenieTransactionStatus, lkrToGenieCents } from '@/lib/genie';
@@ -13,7 +16,7 @@ export async function verifyPayment(transactionId?: string, orderId?: string, af
   }
   const db = await paymentDatabase();
   let query = db.from('orders')
-    .select('id, payment_transaction_id, total, status, user_id, customer_email')
+    .select('*, order_items(*)')
     .eq('payment_method', 'online');
   if (orderId) query = query.eq('id', orderId);
   if (transactionId) query = query.eq('payment_transaction_id', transactionId);
@@ -63,15 +66,12 @@ export async function verifyPayment(transactionId?: string, orderId?: string, af
 
 async function completeOrder(
   supabase: PaymentDatabase,
-  order: { id: string; total: number; user_id: string | null; customer_email: string | null },
+  order: AdminOrder,
   affiliateCode?: string,
 ) {
   const orderId = order.id;
-  // Fetch order items for email and points calculation
-  const { data: orderItems } = await supabase
-    .from('order_items')
-    .select('*')
-    .eq('order_id', orderId);
+  const orderItems = order.order_items;
+  after(() => sendNewOrderEmails(order));
 
   // Update loyalty points for logged-in users
   let pointsEarned = 0;
@@ -165,21 +165,6 @@ async function completeOrder(
       orderId,
       affiliateCode
     );
-  }
-
-  // Trigger order confirmation email asynchronously
-  if (order?.customer_email && orderItems) {
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-    fetch(`${siteUrl}/api/mail/order-confirmation`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: order.customer_email,
-        orderId,
-        items: orderItems,
-        total: order.total,
-      }),
-    }).catch(err => console.error('Failed to trigger order confirmation email:', err));
   }
 
   return pointsEarned;

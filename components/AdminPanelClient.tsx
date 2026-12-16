@@ -1,7 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Order, UserProfile } from "@/lib/types";
+import { useRouter } from "next/navigation";
+import { AdminOrder, formatLkr, pendingStatuses } from "@/lib/orders";
+import AdminOrderDialog from "./AdminOrderDialog";
+import { UserProfile } from "@/lib/types";
 
 interface LoyaltyTier {
   id: string;
@@ -11,12 +14,16 @@ interface LoyaltyTier {
 }
 
 interface AdminPanelClientProps {
-  initialOrders: Order[];
+  initialOrders: AdminOrder[];
 }
 
 export default function AdminPanelClient({ initialOrders }: AdminPanelClientProps) {
   const [currentView, setCurrentView] = useState<"dashboard" | "customers" | "discounts" | "settings">("dashboard");
-  const [activeTab, setActiveTab] = useState<"pending" | "all">("pending");
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState<"pending" | "shipped" | "all">("pending");
+  const [selected, setSelected] = useState<AdminOrder | null>(null);
+  const [notice, setNotice] = useState("");
+  const [shippedIds, setShippedIds] = useState<string[]>([]);
 
   const [customers, setCustomers] = useState<UserProfile[]>([]);
   const [loadingCustomers, setLoadingCustomers] = useState(false);
@@ -26,21 +33,29 @@ export default function AdminPanelClient({ initialOrders }: AdminPanelClientProp
   const [newTier, setNewTier] = useState({ name: '', required_points: '', discount_percentage: '' });
   const [sendingEmails, setSendingEmails] = useState(false);
 
-  const pendingOrders = initialOrders.filter(
-    (o) => o.status === "pending" || o.status === "confirmed"
+  const orders = initialOrders.map(order =>
+    shippedIds.includes(order.id) && pendingStatuses.includes(order.status)
+      ? { ...order, status: "shipped" }
+      : order
   );
+  const pendingOrders = orders.filter(order => pendingStatuses.includes(order.status));
+  const displayedOrders = activeTab === "pending" ? pendingOrders
+    : activeTab === "shipped" ? orders.filter(order => order.status === "shipped") : orders;
 
-  const displayedOrders = activeTab === "pending" ? pendingOrders : initialOrders;
+  function onShipped(order: AdminOrder, emailSent: boolean) {
+    setShippedIds(ids => [...ids, order.id]);
+    setSelected(null);
+    const reference = order.id.slice(0, 8).toUpperCase();
+    setNotice(`Order #${reference} marked as shipped. ${emailSent
+      ? "Shipping email sent."
+      : "Email failed. Please notify the customer manually."}`);
+    router.refresh();
+  }
 
-  // Pagination states
   const itemsPerPage = 10;
-  
-  const [orderPage, setOrderPage] = useState(1);
-  useEffect(() => {
-    setOrderPage(1);
-  }, [activeTab]);
-
+  const [requestedPage, setOrderPage] = useState(1);
   const totalOrderPages = Math.max(1, Math.ceil(displayedOrders.length / itemsPerPage));
+  const orderPage = Math.min(requestedPage, totalOrderPages);
   const paginatedOrders = displayedOrders.slice((orderPage - 1) * itemsPerPage, orderPage * itemsPerPage);
 
   const [customerPage, setCustomerPage] = useState(1);
@@ -239,33 +254,27 @@ export default function AdminPanelClient({ initialOrders }: AdminPanelClientProp
 
               {/* Orders Section */}
               <div className="border border-surface-variant p-6 bg-surface-container/10">
-                <div className="flex items-center justify-between mb-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                   <h2 className="font-headline-md text-headline-sm uppercase tracking-tight">Orders</h2>
-                  
-                  {/* Tabs */}
-                  <div className="flex bg-surface-container p-1 rounded-sm">
-                    <button
-                      onClick={() => setActiveTab("pending")}
-                      className={`px-4 py-1.5 font-label-caps text-label-caps uppercase transition-colors ${
-                        activeTab === "pending"
-                          ? "bg-white dark:bg-surface-container-lowest shadow-sm text-primary font-bold"
-                          : "text-on-surface-variant hover:text-on-surface"
-                      }`}
-                    >
-                      Pending
-                    </button>
-                    <button
-                      onClick={() => setActiveTab("all")}
-                      className={`px-4 py-1.5 font-label-caps text-label-caps uppercase transition-colors ${
-                        activeTab === "all"
-                          ? "bg-white dark:bg-surface-container-lowest shadow-sm text-primary font-bold"
-                          : "text-on-surface-variant hover:text-on-surface"
-                      }`}
-                    >
-                      All Orders
-                    </button>
+                  <div className="flex flex-wrap bg-surface-container p-1 rounded-sm">
+                    {(["pending", "shipped", "all"] as const).map(tab => (
+                      <button
+                        key={tab}
+                        aria-pressed={activeTab === tab}
+                        onClick={() => { setActiveTab(tab); setOrderPage(1); }}
+                        className={`px-2 sm:px-4 py-2 text-xs sm:text-sm uppercase transition-colors ${activeTab === tab
+                          ? "bg-surface-container-lowest shadow-sm text-primary font-bold"
+                          : "text-on-surface-variant hover:text-on-surface"}`}
+                      >
+                        {tab === "all" ? "All Orders" : tab === "pending" ? "Pending" : "Shipped"}
+                      </button>
+                    ))}
                   </div>
                 </div>
+                {notice && <p role="status" className="mb-4 text-sm">{notice}</p>}
+                {selected && (
+                  <AdminOrderDialog order={selected} onClose={() => setSelected(null)} onShipped={onShipped} />
+                )}
 
                 {/* Orders List */}
                 {displayedOrders.length === 0 ? (
@@ -274,18 +283,20 @@ export default function AdminPanelClient({ initialOrders }: AdminPanelClientProp
                       inbox
                     </span>
                     <p className="font-body-md text-on-surface-variant">
-                      No {activeTab === "pending" ? "pending " : ""}orders found.
+                      No {activeTab === "all" ? "" : activeTab + " "}orders found.
                     </p>
                   </div>
                 ) : (
                   <div className="space-y-3">
                     {paginatedOrders.map((order) => (
-                      <div
+                      <button
+                        aria-haspopup="dialog"
+                        onClick={() => setSelected(order)}
                         key={order.id}
-                        className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border border-surface-variant hover:border-primary/50 transition-colors bg-surface-container-lowest gap-4"
+                        className="w-full text-left cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between p-4 border border-surface-variant hover:border-primary/50 transition-colors bg-surface-container-lowest gap-4"
                       >
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-1">
+                        <span className="flex-1">
+                          <span className="flex items-center gap-3 mb-1">
                             <span className="font-label-caps text-label-caps font-bold text-on-surface">
                               #{order.id.slice(0, 8).toUpperCase()}
                             </span>
@@ -296,27 +307,27 @@ export default function AdminPanelClient({ initialOrders }: AdminPanelClientProp
                             >
                               {order.status}
                             </span>
-                          </div>
-                          <p className="font-body-md text-sm text-on-surface-variant flex items-center gap-2">
+                          </span>
+                          <span className="font-body-md text-sm text-on-surface-variant flex items-center gap-2">
                             <span className="material-symbols-outlined text-[14px]">calendar_today</span>
                             {formatDate(order.created_at)}
-                          </p>
-                          <p className="font-body-md text-sm text-on-surface-variant mt-1">
+                          </span>
+                          <span className="block font-body-md text-sm text-on-surface-variant mt-1">
                             Customer ID: <span className="font-mono text-xs">{order.user_id ? `${order.user_id.slice(0, 8)}...` : 'Guest'}</span>
-                          </p>
-                        </div>
+                          </span>
+                        </span>
 
-                        <div className="flex flex-col items-end gap-2">
-                          <div className="text-right">
-                            <p className="font-headline-sm font-semibold text-on-surface">
-                              ${order.total.toFixed(2)}
-                            </p>
-                            <p className="font-label-caps text-[10px] text-on-surface-variant uppercase">
+                        <span className="flex flex-col items-end gap-2">
+                          <span className="flex flex-col text-right">
+                            <span className="font-headline-sm font-semibold text-on-surface">
+                              {formatLkr(order.total)}
+                            </span>
+                            <span className="font-label-caps text-[10px] text-on-surface-variant uppercase">
                               {order.order_items?.length ?? 0} Item{(order.order_items?.length ?? 0) !== 1 ? "s" : ""}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
+                            </span>
+                          </span>
+                        </span>
+                      </button>
                     ))}
 
                     {totalOrderPages > 1 && (
@@ -326,7 +337,7 @@ export default function AdminPanelClient({ initialOrders }: AdminPanelClientProp
                         </span>
                         <div className="flex gap-2">
                           <button
-                            onClick={() => setOrderPage(p => Math.max(1, p - 1))}
+                            onClick={() => setOrderPage(orderPage - 1)}
                             disabled={orderPage === 1}
                             className="px-3 py-1 bg-surface-container border border-surface-variant disabled:opacity-50 text-sm hover:bg-surface-variant transition-colors"
                           >

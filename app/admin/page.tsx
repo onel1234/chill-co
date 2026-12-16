@@ -1,7 +1,8 @@
 import AdminPanelClient from '@/components/AdminPanelClient';
 import TopNavBar from '@/components/TopNavBar';
 import Footer from '@/components/Footer';
-import { createClient } from '@/lib/supabase/server';
+import { adminAccess, visibleOrders } from '@/lib/adminOrders';
+import { paymentDatabase } from '@/lib/paymentDatabase';
 import { redirect } from 'next/navigation';
 
 export const metadata = {
@@ -10,36 +11,17 @@ export const metadata = {
 };
 
 export default async function AdminPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const access = await adminAccess();
+  if (access === 'anonymous') redirect('/account/login');
+  if (access !== 'admin') redirect('/');
 
-  if (!user) {
-    redirect('/account/login');
-  }
-
-  // Verify admin status from DB
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('is_admin')
-    .eq('id', user.id)
-    .single();
-
-  const adminEmails = (process.env.ADMIN_EMAILS ?? '')
-    .split(',')
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-
-  const isAdmin = !!profile?.is_admin || adminEmails.includes(user.email?.toLowerCase() ?? '');
-
-  if (!isAdmin) {
-    redirect('/');
-  }
-
-  // Fetch all orders
-  const { data: orders } = await supabase
+  const db = await paymentDatabase();
+  const { data: orders, error } = await db
     .from('orders')
-    .select('*, order_items(*)')
+    .select('id,user_id,status,created_at,customer_email,customer_phone,shipping_address,payment_method,subtotal,shipping,total,order_items!inner(*)')
+    .or(visibleOrders)
     .order('created_at', { ascending: false });
+  if (error) throw error;
 
   return (
     <>
