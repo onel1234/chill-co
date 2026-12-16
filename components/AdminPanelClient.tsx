@@ -23,6 +23,7 @@ export default function AdminPanelClient({ initialOrders }: AdminPanelClientProp
   const [activeTab, setActiveTab] = useState<"pending" | "shipped" | "all">("pending");
   const [selected, setSelected] = useState<AdminOrder | null>(null);
   const [notice, setNotice] = useState("");
+  const [exporting, setExporting] = useState(false);
   const [shippedIds, setShippedIds] = useState<string[]>([]);
 
   const [customers, setCustomers] = useState<UserProfile[]>([]);
@@ -41,6 +42,20 @@ export default function AdminPanelClient({ initialOrders }: AdminPanelClientProp
   const pendingOrders = orders.filter(order => pendingStatuses.includes(order.status));
   const displayedOrders = activeTab === "pending" ? pendingOrders
     : activeTab === "shipped" ? orders.filter(order => order.status === "shipped") : orders;
+
+  async function exportOrders() {
+    setExporting(true);
+    setNotice("");
+    try {
+      const { createOrderWorkbook } = await import("@/lib/orderWorkbook");
+      const date = new Date().toISOString().slice(0, 10);
+      await createOrderWorkbook(displayedOrders).toFile(`orders-${activeTab}-${date}.xlsx`);
+    } catch {
+      setNotice("Could not export orders. Please try again.");
+    } finally {
+      setExporting(false);
+    }
+  }
 
   function onShipped(order: AdminOrder, emailSent: boolean) {
     setShippedIds(ids => [...ids, order.id]);
@@ -255,7 +270,19 @@ export default function AdminPanelClient({ initialOrders }: AdminPanelClientProp
               {/* Orders Section */}
               <div className="border border-surface-variant p-6 bg-surface-container/10">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-                  <h2 className="font-headline-md text-headline-sm uppercase tracking-tight">Orders</h2>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h2 className="font-headline-md text-headline-sm uppercase tracking-tight">Orders</h2>
+                    <button
+                      type="button"
+                      onClick={exportOrders}
+                      disabled={exporting || !displayedOrders.length}
+                      title="Export all pages of this tab to Excel"
+                      className="inline-flex items-center gap-2 border border-primary px-3 py-2 text-xs font-bold uppercase text-primary transition-colors hover:bg-primary/10 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <span aria-hidden="true" className="material-symbols-outlined text-base">download</span>
+                      {exporting ? "Exporting…" : `Export (${displayedOrders.length})`}
+                    </button>
+                  </div>
                   <div className="flex flex-wrap bg-surface-container p-1 rounded-sm">
                     {(["pending", "shipped", "all"] as const).map(tab => (
                       <button
