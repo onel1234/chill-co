@@ -35,6 +35,7 @@ export default function CheckoutClient() {
     state: '',
     zip: ''
   });
+  const [errors, setErrors] = useState<Record<string, string>>({});
   
   // Loyalty States
   const [availableTiers, setAvailableTiers] = useState<
@@ -167,10 +168,66 @@ export default function CheckoutClient() {
   // Calculate points earned for this order (each T-shirt earns 10 points)
   const pointsEarned = items.reduce((sum, item) => sum + (item.loyaltyPoints ?? 10) * item.quantity, 0);
 
+  const clearFieldError = (field: string) => {
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const validateCheckoutForm = () => {
+    const nextErrors: Record<string, string> = {};
+    const trimmedEmail = email.trim();
+    const phoneDigits = phone.replace(/\D/g, '');
+    const trimmedFirst = shippingAddress.firstName.trim();
+    const trimmedLast = shippingAddress.lastName.trim();
+    const trimmedAddress = shippingAddress.address.trim();
+    const trimmedCity = shippingAddress.city.trim();
+    const trimmedDistrict = shippingAddress.state.trim();
+    const trimmedZip = shippingAddress.zip.trim();
+
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmedEmail)) {
+      nextErrors.email = 'Please enter a valid email address.';
+    }
+    if (!phoneDigits || phoneDigits.length < 9 || phoneDigits.length > 15) {
+      nextErrors.phone = 'Please enter a valid phone number (9–15 digits).';
+    }
+    if (!trimmedFirst) {
+      nextErrors.firstName = 'First name is required.';
+    } else if (/\d/.test(trimmedFirst)) {
+      nextErrors.firstName = 'First name cannot contain numbers.';
+    }
+    if (!trimmedLast) {
+      nextErrors.lastName = 'Last name is required.';
+    } else if (/\d/.test(trimmedLast)) {
+      nextErrors.lastName = 'Last name cannot contain numbers.';
+    }
+    if (trimmedAddress.length < 5) {
+      nextErrors.address = 'Please enter a valid street address.';
+    }
+    if (trimmedCity.length < 2 || /^\d+$/.test(trimmedCity)) {
+      nextErrors.city = 'Please enter a valid city.';
+    }
+    if (trimmedDistrict.length < 2 || /^\d+$/.test(trimmedDistrict)) {
+      nextErrors.state = 'Please enter a valid district.';
+    }
+    if (!/^\d{4,10}$/.test(trimmedZip)) {
+      nextErrors.zip = 'Please enter a valid numeric ZIP code (4–10 digits).';
+    }
+
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  };
+
   const handleProceedToCheckout = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) {
       router.push('/account/signup?redirect=/checkout');
+      return;
+    }
+    if (!validateCheckoutForm()) {
       return;
     }
     setStep(2);
@@ -567,7 +624,7 @@ export default function CheckoutClient() {
               </div>
             </section>
           ) : step === 1 ? (
-            <form onSubmit={handleProceedToCheckout} className="space-y-stack-lg">
+            <form onSubmit={handleProceedToCheckout} noValidate className="space-y-stack-lg">
               {/* Contact Information */}
               <section>
                 <h2 className="font-headline-sm text-headline-sm uppercase mb-4">Contact Information</h2>
@@ -577,20 +634,33 @@ export default function CheckoutClient() {
                       required
                       type="email"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        clearFieldError('email');
+                      }}
                       placeholder="Email"
-                      className="w-full bg-surface-container-low border border-surface-variant p-4 font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+                      aria-invalid={Boolean(errors.email)}
+                      className={`w-full bg-surface-container-low border p-4 font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all ${errors.email ? 'border-error' : 'border-surface-variant'}`}
                     />
+                    {errors.email && <p className="mt-1.5 text-xs text-error font-body-md">{errors.email}</p>}
                   </div>
                   <div>
                     <input
                       required
                       type="tel"
+                      inputMode="tel"
+                      maxLength={18}
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
+                      onChange={(e) => {
+                        const sanitized = e.target.value.replace(/(?!^\+)[^\d\s-]/g, '');
+                        setPhone(sanitized);
+                        clearFieldError('phone');
+                      }}
                       placeholder="Phone Number"
-                      className="w-full bg-surface-container-low border border-surface-variant p-4 font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+                      aria-invalid={Boolean(errors.phone)}
+                      className={`w-full bg-surface-container-low border p-4 font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all ${errors.phone ? 'border-error' : 'border-surface-variant'}`}
                     />
+                    {errors.phone && <p className="mt-1.5 text-xs text-error font-body-md">{errors.phone}</p>}
                   </div>
                   <div className="flex items-center gap-2">
                     <input type="checkbox" id="newsletter" className="w-4 h-4 accent-primary" />
@@ -608,30 +678,45 @@ export default function CheckoutClient() {
                       required 
                       type="text" 
                       value={shippingAddress.firstName}
-                      onChange={(e) => setShippingAddress({...shippingAddress, firstName: e.target.value})}
+                      onChange={(e) => {
+                        setShippingAddress({...shippingAddress, firstName: e.target.value});
+                        clearFieldError('firstName');
+                      }}
                       placeholder="First name" 
-                      className="w-full bg-surface-container-low border border-surface-variant p-4 font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" 
+                      aria-invalid={Boolean(errors.firstName)}
+                      className={`w-full bg-surface-container-low border p-4 font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all ${errors.firstName ? 'border-error' : 'border-surface-variant'}`} 
                     />
+                    {errors.firstName && <p className="mt-1.5 text-xs text-error font-body-md">{errors.firstName}</p>}
                   </div>
                   <div>
                     <input 
                       required 
                       type="text" 
                       value={shippingAddress.lastName}
-                      onChange={(e) => setShippingAddress({...shippingAddress, lastName: e.target.value})}
+                      onChange={(e) => {
+                        setShippingAddress({...shippingAddress, lastName: e.target.value});
+                        clearFieldError('lastName');
+                      }}
                       placeholder="Last name" 
-                      className="w-full bg-surface-container-low border border-surface-variant p-4 font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" 
+                      aria-invalid={Boolean(errors.lastName)}
+                      className={`w-full bg-surface-container-low border p-4 font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all ${errors.lastName ? 'border-error' : 'border-surface-variant'}`} 
                     />
+                    {errors.lastName && <p className="mt-1.5 text-xs text-error font-body-md">{errors.lastName}</p>}
                   </div>
                   <div className="col-span-2">
                     <input 
                       required 
                       type="text" 
                       value={shippingAddress.address}
-                      onChange={(e) => setShippingAddress({...shippingAddress, address: e.target.value})}
+                      onChange={(e) => {
+                        setShippingAddress({...shippingAddress, address: e.target.value});
+                        clearFieldError('address');
+                      }}
                       placeholder="Address" 
-                      className="w-full bg-surface-container-low border border-surface-variant p-4 font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" 
+                      aria-invalid={Boolean(errors.address)}
+                      className={`w-full bg-surface-container-low border p-4 font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all ${errors.address ? 'border-error' : 'border-surface-variant'}`} 
                     />
+                    {errors.address && <p className="mt-1.5 text-xs text-error font-body-md">{errors.address}</p>}
                   </div>
                   <div className="col-span-2">
                     <input 
@@ -647,28 +732,50 @@ export default function CheckoutClient() {
                       required 
                       type="text" 
                       value={shippingAddress.city}
-                      onChange={(e) => setShippingAddress({...shippingAddress, city: e.target.value})}
+                      onChange={(e) => {
+                        setShippingAddress({...shippingAddress, city: e.target.value});
+                        clearFieldError('city');
+                      }}
                       placeholder="City" 
-                      className="w-full bg-surface-container-low border border-surface-variant p-4 font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" 
+                      aria-invalid={Boolean(errors.city)}
+                      className={`w-full bg-surface-container-low border p-4 font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all ${errors.city ? 'border-error' : 'border-surface-variant'}`} 
                     />
+                    {errors.city && <p className="mt-1.5 text-xs text-error font-body-md">{errors.city}</p>}
                   </div>
                   <div className="grid grid-cols-2 gap-4">
-                    <input 
-                      required 
-                      type="text" 
-                      value={shippingAddress.state}
-                      onChange={(e) => setShippingAddress({...shippingAddress, state: e.target.value})}
-                      placeholder="State" 
-                      className="w-full bg-surface-container-low border border-surface-variant p-4 font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" 
-                    />
-                    <input 
-                      required 
-                      type="text" 
-                      value={shippingAddress.zip}
-                      onChange={(e) => setShippingAddress({...shippingAddress, zip: e.target.value})}
-                      placeholder="ZIP code" 
-                      className="w-full bg-surface-container-low border border-surface-variant p-4 font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" 
-                    />
+                    <div>
+                      <input 
+                        required 
+                        type="text" 
+                        value={shippingAddress.state}
+                        onChange={(e) => {
+                          setShippingAddress({...shippingAddress, state: e.target.value});
+                          clearFieldError('state');
+                        }}
+                        placeholder="District" 
+                        aria-invalid={Boolean(errors.state)}
+                        className={`w-full bg-surface-container-low border p-4 font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all ${errors.state ? 'border-error' : 'border-surface-variant'}`} 
+                      />
+                      {errors.state && <p className="mt-1.5 text-xs text-error font-body-md">{errors.state}</p>}
+                    </div>
+                    <div>
+                      <input 
+                        required 
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={10}
+                        value={shippingAddress.zip}
+                        onChange={(e) => {
+                          const numericOnly = e.target.value.replace(/\D/g, '');
+                          setShippingAddress({...shippingAddress, zip: numericOnly});
+                          clearFieldError('zip');
+                        }}
+                        placeholder="ZIP code" 
+                        aria-invalid={Boolean(errors.zip)}
+                        className={`w-full bg-surface-container-low border p-4 font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all ${errors.zip ? 'border-error' : 'border-surface-variant'}`} 
+                      />
+                      {errors.zip && <p className="mt-1.5 text-xs text-error font-body-md">{errors.zip}</p>}
+                    </div>
                   </div>
                 </div>
               </section>

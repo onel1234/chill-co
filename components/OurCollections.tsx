@@ -65,7 +65,7 @@ export default function OurCollections() {
                     background: 'linear-gradient(to bottom, transparent 30%, rgba(13,10,7,0.85) 100%)',
                   }}
                 />
-                <div className="absolute bottom-5 left-5 right-5 md:bottom-7 md:left-6 md:right-6">
+                <div className="absolute bottom-5 left-5 right-5 z-10 md:bottom-7 md:left-6 md:right-6">
                   <div style={{ fontSize: 'clamp(1.1rem, 4vw, 1.35rem)', fontWeight: 700, color: '#f0e6d3', letterSpacing: '0.02em', marginBottom: '0.35rem' }}>
                     {col}
                   </div>

@@ -47,7 +47,7 @@ export default function CollectionSlideshow({ collection }: { collection: keyof 
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="absolute inset-0 overflow-hidden">
+      <div className="absolute inset-0 isolate overflow-hidden">
         {/* Keep all collection images preloaded so transitions never flash */}
         <div className="pointer-events-none absolute inset-0 opacity-0" aria-hidden="true">
           {slides.map(({ src }) => (
