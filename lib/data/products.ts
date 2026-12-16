@@ -5,7 +5,8 @@ export const products: Product[] = [
   {
     id: 'dutta',
     slug: 'dutta',
-    name: 'Dutugamunu — Courage',
+    name: 'Dutta',
+    tagline: '“Courage Over Comfort”',
     price: 3699,
     description: 'Inspired by the legendary courage of Dutugamunu, this design reimagines bravery through bold contemporary artwork. Crafted from premium cotton in a relaxed oversized fit for exceptional comfort.',
     images: [
@@ -16,8 +17,8 @@ export const products: Product[] = [
       'https://res.cloudinary.com/dfxolekjs/image/upload/v1797363091/WhatsApp_Image_2026-12-15_at_22.16.28_j5v2zu.jpg',
     ],
     colors: [
-      { name: 'Ceylon Cinnamon', hex: '#7d5b31' },
-      { name: 'Midnight Black', hex: '#1a1a1a' }
+      { name: 'Midnight Black', hex: '#1a1a1a' },
+      { name: 'Ivory Cream', hex: '#E9D1AD' }
     ],
     sizes: ['S', 'M', 'L', 'XL'],
     category: 'Tees',
@@ -28,7 +29,8 @@ export const products: Product[] = [
   {
     id: 'saliya-ashokamala',
     slug: 'saliya-ashokamala',
-    name: 'Saliya Ashokamala — Love',
+    name: 'Saliya Ashokamala',
+    tagline: '“Love Knows No Boundaries”',
     price: 3699,
     description: 'Inspired by a timeless love story that transcended social boundaries, this design captures the essence of unconditional love. Expressed through meaningful artwork on premium cotton with a relaxed oversized fit.',
     images: [
@@ -42,8 +44,8 @@ export const products: Product[] = [
       'https://res.cloudinary.com/dfxolekjs/image/upload/v1797364226/WhatsApp_Image_2026-12-15_at_23.25.21_mylnle.jpg',
     ],
     colors: [
-      { name: 'Off-White', hex: '#F0EAD6' },
-      { name: 'Ceylon Cinnamon', hex: '#7d5b31' }
+      { name: 'Midnight Black', hex: '#1a1a1a' },
+      { name: 'Ivory Cream', hex: '#E9D1AD' }
     ],
     sizes: ['S', 'M', 'L', 'XL'],
     category: 'Tees',
@@ -54,7 +56,8 @@ export const products: Product[] = [
   {
     id: '18-sanniya',
     slug: '18-sanniya',
-    name: '18 Sanniya — Overcoming Fear',
+    name: '18 Sanniya',
+    tagline: '“Rise Above Your Fears”',
     price: 3699,
     description: 'Inspired by Sri Lanka’s traditional mask artistry, this design embodies the power of overcoming fear. Intricate cultural details meet premium cotton and an effortlessly comfortable oversized fit.',
     images: [
@@ -67,8 +70,8 @@ export const products: Product[] = [
       'https://res.cloudinary.com/dfxolekjs/image/upload/v1797361839/WhatsApp_Image_2026-12-15_at_21.53.13_1_uehefj.jpg',
     ],
     colors: [
-      { name: 'Pure Black', hex: '#111111' },
-      { name: 'Heather Grey', hex: '#9CA3AF' }
+      { name: 'Midnight Black', hex: '#1a1a1a' },
+      { name: 'Ivory Cream', hex: '#E9D1AD' }
     ],
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     category: 'Tees',
@@ -79,7 +82,8 @@ export const products: Product[] = [
   {
     id: 'ceylon',
     slug: 'ceylon',
-    name: 'Ceylon — Heritage',
+    name: 'Ceylon',
+    tagline: '“Rooted In Our Heritage”',
     price: 3699,
     description: 'A tribute to the rich cultural heritage of Sri Lanka, reimagined through contemporary streetwear. Crafted from premium cotton with an oversized silhouette for timeless style and everyday comfort.',
     images: [
@@ -92,8 +96,8 @@ export const products: Product[] = [
       'https://res.cloudinary.com/dfxolekjs/image/upload/v1797363838/WhatsApp_Image_2026-12-15_at_23.24.44_1_qbldfv.jpg',
     ],
     colors: [
-      { name: 'Stone Grey', hex: '#8C8C8C' },
-      { name: 'Dark Olive', hex: '#4a4a2a' }
+      { name: 'Midnight Black', hex: '#1a1a1a' },
+      { name: 'Ivory Cream', hex: '#E9D1AD' }
     ],
     sizes: ['S', 'M', 'L', 'XL'],
     category: 'Tees',
@@ -104,7 +108,8 @@ export const products: Product[] = [
   {
     id: 'chill-co-society',
     slug: 'chill-co-society',
-    name: 'Chill Co. Society — Belonging',
+    name: 'Chill Co. Society',
+    tagline: '“More Than Just Clothing”',
     price: 3699,
     description: 'A celebration of individuality, cultural expression and belonging, brought to life through our signature artwork. Premium cotton and a comfortable oversized fit make it an everyday statement.',
     images: [
@@ -115,8 +120,8 @@ export const products: Product[] = [
       'https://res.cloudinary.com/dfxolekjs/image/upload/v1797362619/WhatsApp_Image_2026-12-15_at_21.53.38_6_yozfz8.jpg',
     ],
     colors: [
-      { name: 'Pure Black', hex: '#111111' },
-      { name: 'Pure White', hex: '#FFFFFF' }
+      { name: 'Midnight Black', hex: '#1a1a1a' },
+      { name: 'Ivory Cream', hex: '#E9D1AD' }
     ],
     sizes: ['S', 'M', 'L', 'XL'],
     category: 'Tees',

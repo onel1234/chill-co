@@ -1,6 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import CollectionSlideshow from './CollectionSlideshow';
 
 export default function CollectionsClient() {
   return (
@@ -40,13 +41,7 @@ export default function CollectionsClient() {
         {/* Collection 1: Ceylon Culture */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '4rem', marginBottom: '8rem', alignItems: 'center' }}>
           <div style={{ position: 'relative', height: '600px', borderRadius: '4px', overflow: 'hidden' }}>
-            <Image 
-              src="/images/stay-tuned.jpg" 
-              alt="Ceylon Culture Collection — Stay Tuned" 
-              fill 
-              sizes="(max-width: 768px) 100vw, 50vw"
-              style={{ objectFit: 'cover', objectPosition: 'center' }} 
-            />
+            <CollectionSlideshow collection="Ceylon Culture" />
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(13,10,7,0.9), transparent)' }} />
           </div>
           <div style={{ padding: '2rem 0' }}>
@@ -70,13 +65,7 @@ export default function CollectionsClient() {
         {/* Collection 2: Latest Drops */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '4rem', alignItems: 'center', direction: 'rtl' }}>
           <div style={{ position: 'relative', height: '600px', borderRadius: '4px', overflow: 'hidden', direction: 'ltr' }}>
-            <Image 
-              src="/images/stay-tuned.jpg" 
-              alt="Latest Drops Collection — Stay Tuned" 
-              fill 
-              sizes="(max-width: 768px) 100vw, 50vw"
-              style={{ objectFit: 'cover', objectPosition: 'center' }} 
-            />
+            <CollectionSlideshow collection="Latest Drops" />
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(13,10,7,0.9), transparent)' }} />
             <div style={{ position: 'absolute', top: '2rem', right: '2rem', border: '1px solid #7d5b31', padding: '0.5rem 1rem', fontSize: '0.65rem', letterSpacing: '0.2em', color: '#c9a96e', textTransform: 'uppercase' }}>
               New Drop

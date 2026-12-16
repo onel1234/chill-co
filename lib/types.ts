@@ -4,6 +4,7 @@ export interface Product {
   name: string;
   price: number;
   description: string;
+  tagline?: string;
   images: string[];
   colors: { name: string; hex: string }[];
   sizes: string[];

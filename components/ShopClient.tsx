@@ -66,7 +66,7 @@ export default function ShopClient() {
             <ProductCard
               key={product.id}
               title={product.name}
-              subtitle={product.colors[0]?.name || ''}
+              subtitle={product.tagline ?? ''}
               price={`LKR ${product.price.toLocaleString('en-LK')}`}
               imageSrc={product.images[0]}
               images={product.images}

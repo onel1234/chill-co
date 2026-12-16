@@ -50,7 +50,7 @@ export default function CuratedSelection() {
             <div key={p.id} className="w-[72vw] max-w-[260px] sm:w-[45vw] md:w-auto shrink-0 md:shrink snap-start">
               <ProductCard
                 title={p.name}
-                subtitle={p.colors[0]?.name || ''}
+                subtitle={p.tagline ?? ''}
                 price={`LKR ${p.price.toLocaleString('en-LK')}`}
                 imageSrc={p.images[0]}
                 images={p.images}

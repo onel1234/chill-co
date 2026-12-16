@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
+import React, { useState, useEffect, useId, useRef } from 'react';
+import Image from 'next/image';
 import { Product } from '@/lib/types';
 import { paymentTest } from '@/lib/data/paymentTest';
 import { useCart } from '@/lib/context/CartContext';
@@ -13,6 +13,8 @@ interface ProductClientProps {
 export default function ProductClient({ product }: ProductClientProps) {
   const { addToCart, openCart } = useCart();
   const isTest = product.id === paymentTest.id;
+  const sizeGuideDialog = useRef<HTMLDialogElement>(null);
+  const sizeGuideTitleId = useId();
   const [selectedColor, setSelectedColor] = useState(product.colors[0]);
   const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
   const [isAdding, setIsAdding] = useState(false);
@@ -177,7 +179,14 @@ export default function ProductClient({ product }: ProductClientProps) {
             <div className="flex flex-col gap-stack-sm">
               <div className="flex justify-between items-center max-w-[320px]">
                 <span className="font-label-caps text-label-caps text-on-surface">Size</span>
-                <button className="font-label-caps text-label-caps text-tertiary underline hover:text-primary transition-colors">Size Guide</button>
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => sizeGuideDialog.current?.showModal()}
+                  className="font-label-caps text-label-caps text-tertiary underline hover:text-primary transition-colors"
+                >
+                  Size Guide
+                </button>
               </div>
               <div className="grid grid-cols-4 gap-2 max-w-[320px]">
                 {product.sizes.map((size) => (
@@ -208,6 +217,30 @@ export default function ProductClient({ product }: ProductClientProps) {
           </div>
         </div>
       </div>
+      {!isTest && (
+        <dialog
+          ref={sizeGuideDialog}
+          aria-labelledby={sizeGuideTitleId}
+          className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-lg border border-outline-variant bg-surface-container p-4 text-on-surface backdrop:bg-black/75"
+        >
+          <div className="mb-3 flex items-center justify-between gap-4">
+            <h2 id={sizeGuideTitleId} className="font-label-caps text-label-caps">Size Guide</h2>
+            <form method="dialog">
+              <button type="submit" className="px-3 py-2 text-sm text-primary hover:underline">
+                Close
+              </button>
+            </form>
+          </div>
+          <Image
+            src="https://res.cloudinary.com/dfxolekjs/image/upload/v1797404827/Chill_Co._Vintage_T-Shirt_Size_Chart_hinps4.png"
+            alt="Chill Co. Vintage T-shirt size chart"
+            width={1448}
+            height={1086}
+            unoptimized
+            className="mx-auto h-auto max-w-full"
+          />
+        </dialog>
+      )}
     </main>
   );
 }

@@ -2,13 +2,10 @@
 
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import CollectionSlideshow from './CollectionSlideshow';
 import OrnamentalDivider from './OrnamentalDivider';
 
-const collections = [
-  { label: 'Latest Drops', img: '/images/stay-tuned.jpg', alt: 'Latest Drops — stay tuned' },
-  { label: 'Ceylon Culture', img: '/images/stay-tuned.jpg', alt: 'Ceylon Culture — stay tuned' },
-];
+const collections = ['Latest Drops', 'Ceylon Culture'] as const;
 
 export default function OurCollections() {
   return (
@@ -52,19 +49,15 @@ export default function OurCollections() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-[1px] md:bg-[rgba(125,91,49,0.12)]">
           {collections.map((col) => (
             <Link
-              key={col.label}
+              key={col}
               href="/collections"
               className="product-card group block relative overflow-hidden bg-[#0d0a07]"
               style={{ textDecoration: 'none' }}
             >
               <div className="relative aspect-[16/9] md:aspect-[4/5] w-full overflow-hidden bg-[#140d08]">
-                <Image
-                  src={col.img}
-                  alt={col.alt}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                />
+                <div className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105">
+                  <CollectionSlideshow collection={col} />
+                </div>
                 <div
                   style={{
                     position: 'absolute',
@@ -74,7 +67,7 @@ export default function OurCollections() {
                 />
                 <div className="absolute bottom-5 left-5 right-5 md:bottom-7 md:left-6 md:right-6">
                   <div style={{ fontSize: 'clamp(1.1rem, 4vw, 1.35rem)', fontWeight: 700, color: '#f0e6d3', letterSpacing: '0.02em', marginBottom: '0.35rem' }}>
-                    {col.label}
+                    {col}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <div style={{ width: '1.5rem', height: '1px', background: '#c9a96e' }} />
