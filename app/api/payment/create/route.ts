@@ -1,3 +1,4 @@
+import { paymentDatabase } from '@/lib/paymentDatabase';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createGenieTransaction } from '@/lib/genie';
@@ -5,7 +6,7 @@ import { createGenieTransaction } from '@/lib/genie';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { items, email, phone, shippingAddress, appliedTier, discountAmount, userId, shippingCost: clientShippingCost, totalPrice: clientTotalPrice } = body;
+    const { items, email, phone, shippingAddress, appliedTier, discountAmount, shippingCost: clientShippingCost } = body;
 
     if (!items || items.length === 0 || !email) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
@@ -16,8 +17,8 @@ export async function POST(request: Request) {
       data: { user: authUser },
     } = await supabase.auth.getUser();
 
-    const effectiveUserId = authUser?.id || userId || null;
-    if (!effectiveUserId) {
+    const userId = authUser?.id;
+    if (!userId) {
       return NextResponse.json(
         { error: 'You must create an account and sign in to make a purchase.' },
         { status: 401 }
@@ -42,8 +43,8 @@ export async function POST(request: Request) {
 
     const orderId = crypto.randomUUID();
 
-    let validUserId: string | null = effectiveUserId;
-    if (effectiveUserId) {
+    let validUserId: string | null = userId;
+    if (userId) {
       try {
         const { data: existingProfile } = await supabase
           .from('profiles')
@@ -149,7 +150,7 @@ export async function POST(request: Request) {
       orderId,
       amount: total,
       currency: 'LKR',
-      redirectUrl: `${siteUrl}/checkout/callback`,
+      redirectUrl: `${siteUrl}/checkout/callback?orderId=${orderId}`,
       webhookUrl: `${siteUrl}/api/payment/webhook`,
       customerReference: email,
       description: `Chill Co. Order #${orderId.slice(0, 8).toUpperCase()}`,
@@ -158,10 +159,18 @@ export async function POST(request: Request) {
     const { transactionId, paymentUrl } = genieRes.data;
 
     // Store the Genie transaction ID on the order
-    await supabase
+    const db = await paymentDatabase();
+    const { error: linkError } = await db
       .from('orders')
       .update({ payment_transaction_id: transactionId })
-      .eq('id', orderId);
+      .eq('id', orderId)
+      .select('id')
+      .single();
+
+    if (linkError) {
+      console.error('Failed to link Genie transaction to order', linkError.code);
+      return NextResponse.json({ error: 'Could not save payment details' }, { status: 500 });
+    }
 
     return NextResponse.json({
       paymentUrl,

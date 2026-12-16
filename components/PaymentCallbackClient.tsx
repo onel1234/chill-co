@@ -1,88 +1,108 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import React, { useEffect, useState, useEffectEvent } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useCart } from '@/lib/context/CartContext';
 import { useAuth } from '@/lib/context/AuthContext';
 
 export default function PaymentCallbackClient() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const { clearCart } = useCart();
-  const { user, profile } = useAuth();
-
-  const transactionId = searchParams.get('transactionId');
-  const orderId = searchParams.get('orderId');
-  const statusParam = searchParams.get('status');
-
-  const [status, setStatus] = useState<'loading' | 'success' | 'failure' | 'pending'>('loading');
+  const { user, isLoading } = useAuth();
+  const transactionId = searchParams.get('transactionId') || searchParams.get('id');
+  const reference = searchParams.get('orderId') || searchParams.get('localId');
+  const [orderId, setOrderId] = useState(reference);
+  const [status, setStatus] = useState<'loading' | 'success' | 'failure' | 'pending' | 'unverified'>('loading');
   const [attempts, setAttempts] = useState(0);
   const [pointsEarned, setPointsEarned] = useState(0);
   const maxAttempts = 10;
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  useEffect(() => {
-    if (!transactionId || !orderId) {
-      setStatus('failure');
-      return;
+  const finishCheckout = useEffectEvent(async () => {
+    try {
+      await clearCart();
+      localStorage.removeItem('affiliate_ref_code');
+    } catch (error) {
+      console.error('Checkout cleanup failed', error);
     }
+  });
 
-    const verifyPayment = async () => {
+  const affiliateCode = user?.user_metadata?.pending_affiliate_code;
+  useEffect(() => {
+    if (isLoading) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const controller = new AbortController();
+
+    async function check(attempt: number) {
+      if (!transactionId && !reference) {
+        setStatus('unverified');
+        return;
+      }
+      let code = affiliateCode;
       try {
-        const fallbackAffiliateCode =
-          (user?.user_metadata?.pending_affiliate_code as string | undefined) ||
-          (typeof window !== 'undefined' ? localStorage.getItem('affiliate_ref_code') : null);
-
+        code ||= localStorage.getItem('affiliate_ref_code');
+      } catch {
+        // Storage may be disabled on the return from the gateway.
+      }
+      try {
         const res = await fetch('/api/payment/verify', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            transactionId,
-            orderId,
-            affiliateCode: fallbackAffiliateCode,
-          }),
+          body: JSON.stringify({ transactionId, orderId: reference, affiliateCode: code }),
+          signal: controller.signal,
         });
-        
         const data = await res.json();
-        
-        if (data.paymentStatus === 'COMPLETED') {
-          setStatus('success');
+        if (stopped) return;
+        if (res.ok && data.success === true) {
+          setOrderId(data.orderId);
           setPointsEarned(data.pointsEarned || 0);
-          if (typeof window !== 'undefined') {
-            localStorage.removeItem('affiliate_ref_code');
-          }
-          await clearCart();
-        } else if (data.paymentStatus === 'PENDING') {
-          setStatus('pending');
-        } else {
+          setStatus('success');
+          await finishCheckout();
+          return;
+        }
+        if (res.ok && data.success === false && data.pending === false) {
           setStatus('failure');
+          return;
         }
       } catch (error) {
-        console.error('Verification error:', error);
-        setStatus('failure');
+        if (stopped) return;
+        console.error('Verification unavailable', error);
       }
-    };
-
-    if (status === 'loading' || status === 'pending') {
-      if (status === 'loading') {
-        verifyPayment();
-      } else if (status === 'pending') {
-        if (attempts < maxAttempts) {
-          timeoutRef.current = setTimeout(() => {
-            setAttempts(prev => prev + 1);
-            verifyPayment();
-          }, 3000);
-        } else {
-          setStatus('failure');
-        }
+      if (attempt >= maxAttempts) {
+        setStatus('unverified');
+        return;
       }
+      setStatus('pending');
+      setAttempts(attempt);
+      timer = setTimeout(() => check(attempt + 1), 3000);
     }
 
+    void check(1);
     return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      stopped = true;
+      controller.abort();
+      clearTimeout(timer);
     };
-  }, [transactionId, orderId, status, attempts, clearCart]);
+  }, [transactionId, reference, isLoading, affiliateCode]);
+
+  if (status === 'unverified') {
+    return (
+      <main className="pt-[120px] pb-section-gap min-h-[70vh] flex flex-col items-center justify-center text-center px-6">
+        <h1 className="font-headline-lg text-headline-lg text-primary uppercase mb-4">Payment not yet verified</h1>
+        <p className="max-w-md mb-6">
+          Please don&apos;t pay again. Check your orders or contact us if you were charged.
+        </p>
+        {orderId && <p className="mb-4">Order #{orderId.slice(0, 8).toUpperCase()}</p>}
+        {(transactionId || reference) && (
+          <button className="bg-primary text-on-primary uppercase py-4 px-8 mb-4" onClick={() => window.location.reload()}>
+            Check payment status
+          </button>
+        )}
+        {user && <Link href="/account">View account</Link>}
+      </main>
+    );
+  }
 
   if (status === 'loading' || status === 'pending') {
     return (
@@ -148,7 +168,7 @@ export default function PaymentCallbackClient() {
       </div>
       <h1 className="font-headline-lg text-headline-lg text-primary uppercase tracking-tighter mb-4">Payment Failed</h1>
       <p className="font-body-lg text-body-lg text-on-surface-variant max-w-md mb-8">
-        We couldn't verify your payment. It might have been declined or timed out.
+        The payment provider reported that this payment was unsuccessful.
       </p>
       <div className="flex flex-col sm:flex-row gap-4 justify-center">
         <Link

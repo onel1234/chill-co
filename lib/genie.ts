@@ -11,7 +11,7 @@
 //   apiVersion      : "2.0"
 //   companyId       : your merchant / company ID
 //   localId         : your internal order ID (maps to orderId)
-//   amount          : integer in smallest currency unit (cents / LKR paise)
+//   amount          : numeric amount sent to Genie
 //   currency        : "LKR"
 //   redirectUrl     : where user lands after payment
 //   webhook         : server-side callback URL (optional)
@@ -43,7 +43,7 @@ function getAuthHeaders(): HeadersInit {
 interface GenieTransactionParams {
   companyId: string;
   orderId: string;      // becomes localId in the Genie payload
-  amount: number;       // in LKR (will be sent as-is — Genie accepts decimal LKR)
+  amount: number;
   currency: string;
   redirectUrl: string;
   webhookUrl?: string;
@@ -51,23 +51,12 @@ interface GenieTransactionParams {
   description?: string;
 }
 
-interface GenieCreateResponse {
-  // Genie returns the transaction object on success
-  transactionId: string;
-  localId: string;
-  paymentUrl: string;
-  status: string;
-  expiresAt?: string;
-}
-
 interface GenieStatusResponse {
   transactionId: string;
   localId: string;
-  paymentStatus: string; // "COMPLETED" | "PENDING" | "FAILED" | "CANCELLED"
+  paymentStatus: string;
   amount: number;
   currency: string;
-  paymentMethod?: string;
-  transactionTimestamp?: string;
 }
 
 export async function createGenieTransaction(
@@ -107,7 +96,6 @@ export async function createGenieTransaction(
     );
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let raw: Record<string, any>;
   try {
     raw = JSON.parse(responseText);
@@ -163,46 +151,33 @@ export async function createGenieTransaction(
 export async function getGenieTransactionStatus(
   transactionId: string
 ): Promise<{ status: string; data: GenieStatusResponse }> {
-  const baseUrl = getBaseUrl();
-  const url = `${baseUrl}/public/transactions/${transactionId}`;
-
-  console.log('[Genie] Getting status from:', url);
-
-  const response = await fetch(url, {
-    method: 'GET',
+  if (!/^[a-zA-Z0-9_-]+$/.test(transactionId)) throw new Error('Invalid transaction ID');
+  const response = await fetch(`${getBaseUrl()}/public/transactions/${transactionId}`, {
     headers: getAuthHeaders(),
+    cache: 'no-store',
+    signal: AbortSignal.timeout(10000),
   });
+  if (!response.ok) throw new Error(`Genie status request failed (${response.status})`);
 
-  const responseText = await response.text();
-  console.log('[Genie] Status response:', response.status, responseText);
-
-  if (!response.ok) {
-    throw new Error(
-      `Genie getTransactionStatus failed: ${response.status} ${responseText}`
-    );
+  const body = await response.json();
+  const transactions = body?.transactions ?? body?.data ?? body;
+  const idOf = (item: Record<string, unknown>) =>
+    item?.transactionId ?? item?.id ?? item?._id ?? item?.txnId;
+  const raw = Array.isArray(transactions)
+    ? transactions.find(item => idOf(item) === transactionId)
+    : transactions;
+  if (!raw || (idOf(raw) != null && idOf(raw) !== transactionId)) {
+    throw new Error('Unexpected Genie transaction');
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let raw: Record<string, any>;
-  try {
-    raw = JSON.parse(responseText);
-  } catch {
-    throw new Error(`Genie getTransactionStatus: invalid JSON response: ${responseText}`);
-  }
-
-  console.log('[Genie] Parsed status response keys:', Object.keys(raw));
-
-  // Map known field name variants to our internal GenieStatusResponse shape
-  const mapped: GenieStatusResponse = {
-    transactionId: raw.transactionId ?? raw.id ?? raw._id ?? '',
-    localId: raw.localId ?? raw.orderId ?? '',
-    // Genie uses "state" in some versions, "paymentStatus" in others
-    paymentStatus: raw.paymentStatus ?? raw.state ?? raw.status ?? 'UNKNOWN',
-    amount: raw.amount ?? 0,
-    currency: raw.currency ?? 'LKR',
-    paymentMethod: raw.paymentMethod ?? raw.provider ?? undefined,
-    transactionTimestamp: raw.transactionTimestamp ?? raw.updatedAt ?? raw.updated ?? undefined,
+  return {
+    status: 'SUCCESS',
+    data: {
+      transactionId,
+      localId: raw.localId ?? raw.orderId ?? '',
+      paymentStatus: String(raw.state ?? raw.paymentStatus ?? raw.status ?? 'UNKNOWN').trim().toUpperCase(),
+      amount: raw.amount,
+      currency: raw.currency,
+    },
   };
-
-  return { status: 'SUCCESS', data: mapped };
 }
