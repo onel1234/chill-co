@@ -53,7 +53,8 @@ export default function CuratedSelection() {
                 subtitle={p.colors[0]?.name || ''}
                 price="LKR XXXX"
                 imageSrc={p.images[0]}
-                badge={p.isNewArrival ? 'NEW' : undefined}
+                images={p.images}
+                badge="NEW"
                 href={`/product/${p.slug}`}
               />
             </div>

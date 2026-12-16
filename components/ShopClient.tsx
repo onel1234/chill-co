@@ -69,6 +69,7 @@ export default function ShopClient() {
               subtitle={product.colors[0]?.name || ''}
               price="LKR XXXX"
               imageSrc={product.images[0]}
+              images={product.images}
               badge={product.isNewArrival ? "New Arrival" : undefined}
               href={`/product/${product.slug}`}
             />

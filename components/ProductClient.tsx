@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Product } from '@/lib/types';
 import { useCart } from '@/lib/context/CartContext';
@@ -14,6 +14,28 @@ export default function ProductClient({ product }: ProductClientProps) {
   const [selectedColor, setSelectedColor] = useState(product.colors[0]);
   const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
   const [isAdding, setIsAdding] = useState(false);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+
+  const images = product.images;
+  const hasSlideshow = images.length > 1;
+
+  useEffect(() => {
+    if (!hasSlideshow) return;
+
+    const timer = setInterval(() => {
+      setActiveImageIndex((prev) => (prev + 1) % images.length);
+    }, 5000);
+
+    return () => clearInterval(timer);
+  }, [hasSlideshow, images.length, activeImageIndex]);
+
+  const goToPrevImage = () => {
+    setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+  };
+
+  const goToNextImage = () => {
+    setActiveImageIndex((prev) => (prev + 1) % images.length);
+  };
 
   const handleAddToBag = () => {
     setIsAdding(true);
@@ -42,19 +64,72 @@ export default function ProductClient({ product }: ProductClientProps) {
         {/* Left Gallery Column */}
         <div className="col-span-4 md:col-span-7 flex flex-col gap-stack-md">
           <div className="bg-surface-container-low w-full aspect-[3/4] md:aspect-auto md:h-[80vh] relative group overflow-hidden">
-            <img alt={`${product.name} lifestyle shot`} className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105" src={product.images[0]} />
-            <div className="absolute top-8 left-8 text-primary opacity-50 hidden md:block">
+            {images.map((img, idx) => (
+              <img
+                key={img}
+                alt={`${product.name} view ${idx + 1}`}
+                src={img}
+                className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 group-hover:scale-105 ${
+                  idx === activeImageIndex ? 'opacity-100 z-[1]' : 'opacity-0 z-0 pointer-events-none'
+                }`}
+              />
+            ))}
+            <div className="absolute top-8 left-8 text-primary opacity-50 hidden md:block z-10 pointer-events-none">
               <svg fill="none" height="40" viewBox="0 0 40 40" width="40" xmlns="http://www.w3.org/2000/svg">
                 <path d="M20 0L23.5 16.5L40 20L23.5 23.5L20 40L16.5 23.5L0 20L16.5 16.5L20 0Z" fill="currentColor"></path>
               </svg>
             </div>
-          </div>
-          {product.images.length > 1 && (
-            <div className="grid grid-cols-2 gap-stack-md">
-              {product.images.slice(1, 3).map((img, i) => (
-                <div key={i} className="bg-surface-container-low aspect-[3/4] relative group overflow-hidden">
-                  <img alt={`${product.name} detail shot ${i + 1}`} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src={img} />
+
+            {hasSlideshow && (
+              <>
+                <button
+                  type="button"
+                  onClick={goToPrevImage}
+                  aria-label="Previous image"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center bg-[#0d0a07]/70 hover:bg-[#0d0a07]/90 border border-[#c9a96e]/40 text-[#c9a96e] transition-opacity opacity-90 md:opacity-0 md:group-hover:opacity-100 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-xl">chevron_left</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={goToNextImage}
+                  aria-label="Next image"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center bg-[#0d0a07]/70 hover:bg-[#0d0a07]/90 border border-[#c9a96e]/40 text-[#c9a96e] transition-opacity opacity-90 md:opacity-0 md:group-hover:opacity-100 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-xl">chevron_right</span>
+                </button>
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 bg-[#0d0a07]/70 backdrop-blur-sm px-3 py-1.5 rounded-full border border-[#c9a96e]/30">
+                  {images.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setActiveImageIndex(idx)}
+                      aria-label={`View image ${idx + 1}`}
+                      className={`h-2 rounded-full transition-all cursor-pointer ${
+                        idx === activeImageIndex ? 'w-5 bg-[#c9a96e]' : 'w-2 bg-[#f0e6d3]/40 hover:bg-[#f0e6d3]/70'
+                      }`}
+                    />
+                  ))}
                 </div>
+              </>
+            )}
+          </div>
+          {hasSlideshow && (
+            <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+              {images.map((img, i) => (
+                <button
+                  key={img}
+                  type="button"
+                  onClick={() => setActiveImageIndex(i)}
+                  aria-label={`Select ${product.name} image ${i + 1}`}
+                  className={`bg-surface-container-low aspect-[3/4] relative overflow-hidden border transition-all cursor-pointer ${
+                    i === activeImageIndex
+                      ? 'border-[#c9a96e] ring-1 ring-[#c9a96e]'
+                      : 'border-transparent opacity-60 hover:opacity-100'
+                  }`}
+                >
+                  <img alt={`${product.name} thumbnail ${i + 1}`} className="w-full h-full object-cover" src={img} />
+                </button>
               ))}
             </div>
           )}
@@ -125,18 +200,6 @@ export default function ProductClient({ product }: ProductClientProps) {
                 <span className="material-symbols-outlined text-[#0d0a07]">{isAdding ? 'check' : 'shopping_bag'}</span>
               </button>
               <p className="text-center font-label-caps text-label-caps text-on-surface-variant mt-stack-sm">Free shipping on orders over Rs. 15,000</p>
-            </div>
-            
-            {/* Accordions */}
-            <div className="max-w-[400px] border-t border-surface-variant pt-stack-sm">
-              <button className="w-full py-4 flex justify-between items-center group">
-                <span className="font-button-text text-button-text uppercase">Fabric &amp; Care</span>
-                <span className="material-symbols-outlined transition-transform group-active:rotate-180">add</span>
-              </button>
-              <button className="w-full py-4 border-t border-surface-variant flex justify-between items-center group">
-                <span className="font-button-text text-button-text uppercase">Shipping &amp; Returns</span>
-                <span className="material-symbols-outlined transition-transform group-active:rotate-180">add</span>
-              </button>
             </div>
           </div>
         </div>
