@@ -148,7 +148,7 @@ export default function ProductClient({ product }: ProductClientProps) {
                 <span className="font-label-caps text-label-caps text-tertiary">{product.category}</span>
               </div>
               <h1 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-stack-sm uppercase">{product.name}</h1>
-              <p className="font-body-lg text-body-lg text-on-surface-variant">LKR {isTest ? product.price : 'XXXX'}</p>
+              <p className="font-body-lg text-body-lg text-on-surface-variant">LKR {product.price.toLocaleString('en-LK')}</p>
             </div>
             <div>
               <p className="font-body-md text-body-md text-on-surface-variant max-w-[400px]">

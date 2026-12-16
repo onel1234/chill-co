@@ -45,7 +45,7 @@ function fromDbRow(row: Record<string, unknown>): CartItem {
     id: `${row.product_id}-${row.color}-${row.size}`,
     productId: row.product_id as string,
     name: row.name as string,
-    price: row.price as number,
+    price: product?.price ?? Number(row.price),
     image: row.image as string,
     color: row.color as string,
     size: row.size as string,
@@ -112,7 +112,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   function getLocalCart(): CartItem[] {
     try {
       const stored = localStorage.getItem(LOCAL_KEY);
-      return stored ? JSON.parse(stored) : [];
+      if (!stored) return [];
+      return (JSON.parse(stored) as CartItem[]).map(item => ({
+        ...item,
+        price: getProductBySlug(item.productId)?.price ?? item.price,
+      }));
     } catch {
       return [];
     }

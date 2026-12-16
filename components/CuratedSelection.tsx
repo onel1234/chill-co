@@ -51,7 +51,7 @@ export default function CuratedSelection() {
               <ProductCard
                 title={p.name}
                 subtitle={p.colors[0]?.name || ''}
-                price="LKR XXXX"
+                price={`LKR ${p.price.toLocaleString('en-LK')}`}
                 imageSrc={p.images[0]}
                 images={p.images}
                 badge="NEW"

@@ -1,5 +1,6 @@
 import { paymentDatabase } from '@/lib/paymentDatabase';
 import { isTestOrder, paymentTest } from '@/lib/data/paymentTest';
+import { getProductBySlug } from '@/lib/data/products';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createGenieTransaction } from '@/lib/genie';
@@ -9,8 +10,15 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { items, email, phone, shippingAddress, appliedTier, discountAmount, shippingCost: clientShippingCost } = body;
 
-    if (!items || items.length === 0 || !email) {
+    if (!Array.isArray(items) || items.length === 0 || !email) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+
+    if (items.some(item => {
+      const product = getProductBySlug(item.productId);
+      return !product || product.price !== item.price;
+    })) {
+      return NextResponse.json({ error: 'Product prices changed. Refresh your bag before paying.' }, { status: 409 });
     }
 
     const supabase = await createClient();

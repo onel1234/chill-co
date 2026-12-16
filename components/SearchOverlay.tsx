@@ -105,7 +105,7 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                       </div>
                       <div>
                         <h3 className="font-body-md text-sm font-medium uppercase text-[#f0e6d3] group-hover:text-[#c9a96e] transition-colors line-clamp-1 tracking-wider">{product.name}</h3>
-                        <p className="font-body-md text-xs text-[#c9a96e]/70 tracking-widest mt-1">LKR XXXX</p>
+                        <p className="font-body-md text-xs text-[#c9a96e]/70 tracking-widest mt-1">LKR {product.price.toLocaleString('en-LK')}</p>
                       </div>
                     </Link>
                   ))}

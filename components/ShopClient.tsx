@@ -67,7 +67,7 @@ export default function ShopClient() {
               key={product.id}
               title={product.name}
               subtitle={product.colors[0]?.name || ''}
-              price="LKR XXXX"
+              price={`LKR ${product.price.toLocaleString('en-LK')}`}
               imageSrc={product.images[0]}
               images={product.images}
               badge={product.isNewArrival ? "New Arrival" : undefined}

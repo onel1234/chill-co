@@ -6,7 +6,7 @@ export const products: Product[] = [
     id: 'dutta',
     slug: 'dutta',
     name: 'Dutugamunu — Courage',
-    price: 3299,
+    price: 3699,
     description: 'Inspired by the legendary courage of Dutugamunu, this design reimagines bravery through bold contemporary artwork. Crafted from premium cotton in a relaxed oversized fit for exceptional comfort.',
     images: [
       'https://res.cloudinary.com/dfxolekjs/image/upload/v1797363091/WhatsApp_Image_2026-12-15_at_22.16.29_1_fkitfz.jpg',
@@ -29,7 +29,7 @@ export const products: Product[] = [
     id: 'saliya-ashokamala',
     slug: 'saliya-ashokamala',
     name: 'Saliya Ashokamala — Love',
-    price: 3299,
+    price: 3699,
     description: 'Inspired by a timeless love story that transcended social boundaries, this design captures the essence of unconditional love. Expressed through meaningful artwork on premium cotton with a relaxed oversized fit.',
     images: [
       'https://res.cloudinary.com/dfxolekjs/image/upload/v1797364219/WhatsApp_Image_2026-12-15_at_23.25.23_2_sicym4.jpg',
@@ -55,7 +55,7 @@ export const products: Product[] = [
     id: '18-sanniya',
     slug: '18-sanniya',
     name: '18 Sanniya — Overcoming Fear',
-    price: 3299,
+    price: 3699,
     description: 'Inspired by Sri Lanka’s traditional mask artistry, this design embodies the power of overcoming fear. Intricate cultural details meet premium cotton and an effortlessly comfortable oversized fit.',
     images: [
       'https://res.cloudinary.com/dfxolekjs/image/upload/v1797361840/WhatsApp_Image_2026-12-15_at_21.53.12_2_qmeceh.jpg',
@@ -80,7 +80,7 @@ export const products: Product[] = [
     id: 'ceylon',
     slug: 'ceylon',
     name: 'Ceylon — Heritage',
-    price: 3299,
+    price: 3699,
     description: 'A tribute to the rich cultural heritage of Sri Lanka, reimagined through contemporary streetwear. Crafted from premium cotton with an oversized silhouette for timeless style and everyday comfort.',
     images: [
       'https://res.cloudinary.com/dfxolekjs/image/upload/v1797363837/WhatsApp_Image_2026-12-15_at_23.24.45_rjbqd2.jpg',
@@ -105,7 +105,7 @@ export const products: Product[] = [
     id: 'chill-co-society',
     slug: 'chill-co-society',
     name: 'Chill Co. Society — Belonging',
-    price: 3299,
+    price: 3699,
     description: 'A celebration of individuality, cultural expression and belonging, brought to life through our signature artwork. Premium cotton and a comfortable oversized fit make it an everyday statement.',
     images: [
       'https://res.cloudinary.com/dfxolekjs/image/upload/v1797362619/WhatsApp_Image_2026-12-15_at_21.53.38_5_yc4hkh.jpg',
