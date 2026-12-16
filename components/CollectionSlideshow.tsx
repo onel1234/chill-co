@@ -43,8 +43,8 @@ export default function CollectionSlideshow({ collection }: { collection: keyof 
           alt={name}
           aria-hidden={index !== activeIndex}
           fill
-          sizes="(max-width: 768px) 100vw, 50vw"
-          className={`object-cover object-center motion-safe:transition-opacity motion-safe:duration-700 ${index === activeIndex ? 'opacity-100' : 'opacity-0'}`}
+          sizes="(max-width: 767px) calc(100vw - 2rem), 50vw"
+          className={`object-contain object-center md:object-cover motion-safe:transition-opacity motion-safe:duration-700 ${index === activeIndex ? 'opacity-100' : 'opacity-0'}`}
         />
       ))}
     </div>

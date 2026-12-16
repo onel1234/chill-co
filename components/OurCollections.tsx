@@ -54,8 +54,8 @@ export default function OurCollections() {
               className="product-card group block relative overflow-hidden bg-[#0d0a07]"
               style={{ textDecoration: 'none' }}
             >
-              <div className="relative aspect-[16/9] md:aspect-[4/5] w-full overflow-hidden bg-[#140d08]">
-                <div className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105">
+              <div className="relative aspect-[3/4] md:aspect-[4/5] w-full overflow-hidden bg-[#140d08]">
+                <div className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-700 motion-safe:md:group-hover:scale-105">
                   <CollectionSlideshow collection={col} />
                 </div>
                 <div
